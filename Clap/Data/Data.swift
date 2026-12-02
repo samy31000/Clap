@@ -5,6 +5,7 @@
 //  Created by  Ixart on 01/12/2026.
 //
 
+
 import Foundation
 import SwiftData
 
@@ -14,11 +15,12 @@ import SwiftData
 enum RoleProfil: String, CaseIterable, Identifiable, Codable {
     case realisateur = "Réalisateur"
     case producteur = "Producteur"
+    case utilisateur = "Utilisateur"
     var id: String { rawValue }
 }
 
 
-// utilisable pour swiftdata mais que le profile pour ajouter ou supprimer un profile
+// utilisable pour swiftdata mais que le profil
 @Model
 final class Profil {
     var nom: String
@@ -28,10 +30,11 @@ final class Profil {
     var ville: String
     var biographie: String
     var siteOuReseau: String?
-    @Attribute(.externalStorage) var photo: Data?
-
+    var photo: String = "avatar"    // mettre le nom de limage dans les assest
+    
+    
     init(nom: String, prenom: String, email: String, role: RoleProfil, ville: String,
-         biographie: String = "", siteOuReseau: String? = nil, photo: Data? = nil) {
+         biographie: String = "", siteOuReseau: String? = nil, photo: String = "avatar") {
         self.nom = nom
         self.prenom = prenom
         self.email = email
@@ -45,13 +48,13 @@ final class Profil {
 
 struct Film: Identifiable, Hashable {
     let id = UUID()
-    var titre: String
-    var genre: String
-    var duree: Int
-    var synopsis: String
-    var affiche: String            // lien URL (sinon mettre les imgs si on change)
+    let titre: String
+    let genre: String
+    let duree: Int
+    let synopsis: String
+    let affiche: String            // lien URL (sinon mettre les imgs si on change)
     var dateSortie: Date? = nil
-    var realisateur: String
+    let realisateur: String
     var bandeAnnonce: String? = nil
     var estArtEtEssai: Bool = true
     var estCoupDeCoeur: Bool = false
@@ -62,11 +65,12 @@ struct Film: Identifiable, Hashable {
 
 struct Cinema: Identifiable, Hashable {
     let id = UUID()
-    var nom: String
-    var adresse: String
-    var ville: String
-    var latitude: Double
-    var longitude: Double
+    let nom: String
+    let adresse: String
+    let ville: String
+    let latitude: Double
+    let longitude: Double
+    let image: String
     var note: Double? = nil
     var nombreAvis: Int? = nil
     var tarifPlein: Double? = nil
@@ -81,10 +85,10 @@ enum VersionFilm: String, Hashable {
 
 struct Seance: Identifiable, Hashable {
     let id = UUID()
-    var film: Film
-    var cinema: Cinema
-    var debut: Date
-    var version: VersionFilm
+    let film: Film
+    let cinema: Cinema
+    let debut: Date
+    let version: VersionFilm
     var horaire: String { debut.formatted(date: .omitted, time: .shortened) }
 }
 
@@ -100,6 +104,8 @@ private func date(_ s: String) -> Date {
     return f.date(from: s) ?? .now
 }
 
+
+//
 
 
 // MARK: - Films
@@ -173,43 +179,55 @@ let paper = Film(
    realisateur: "James Gray", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/63/63d7a5fa-f094-4f76-8e2b-7f403265b142.mp4",
    estArtEtEssai: true, estCoupDeCoeur: false)
 
+// Tableau des films 10 en tout : ForEach(films) { film in ........ }
+let films: [Film] = [
+    gabin, gradiva, braves, femme, maman,
+    moulin, marieClaire, soldat, toi, paper
+]
+
 
 // MARK: - Cinémas
 let manutention = Cinema(
     nom: "Utopia Avignon - Manutention", adresse: "4 Rue des Esc. Sainte-Anne", ville: "Avignon",
-    latitude: 43.951642, longitude: 4.809105)
-
-let tournefeuille = Cinema(
-    nom: "Utopia Tournefeuille", adresse: "Impasse du Château", ville: "Tournefeuille",
-    latitude: 43.581452, longitude: 1.345947)
-
-let borderouge = Cinema(
-    nom: "Utopia Borderouge", adresse: "59 Avenue Maurice Bourgès-Maunoury", ville: "Toulouse",
-    latitude: 43.634012, longitude: 1.451637)
+    latitude: 43.951642, longitude: 4.809105, image: "cinemamanutention")
 
 let republique = Cinema(
     nom: "Utopia Avignon - République", adresse: "5 Rue Figuière", ville: "Avignon",
-    latitude: 43.947189, longitude: 4.806829)
+    latitude: 43.947189, longitude: 4.806829,image: "cinemarepublique")
+
+let tournefeuille = Cinema(
+    nom: "Utopia Tournefeuille", adresse: "Impasse du Château", ville: "Tournefeuille",
+    latitude: 43.581452, longitude: 1.345947,image: "cinematournefeuille")
+
+let borderouge = Cinema(
+    nom: "Utopia Borderouge", adresse: "59 Avenue Maurice Bourgès-Maunoury", ville: "Toulouse",
+    latitude: 43.634012, longitude: 1.451637,image: "cinemaborderouge")
 
 let semaphore = Cinema(
     nom: "Le Sémaphore", adresse: "25, rue Porte-de-France", ville: "Nîmes",
-    latitude: 43.83473, longitude: 4.356651)
+    latitude: 43.83473, longitude: 4.356651,image: "cinemasemaphore")
 
 let cratere = Cinema(
     nom: "Le Cratère", adresse: "95 Grande Rue Saint Michel", ville: "Toulouse",
-    latitude: 43.592406, longitude: 1.438723)
+    latitude: 43.592406, longitude: 1.438723,image: "cinemacratere")
 
 let abc = Cinema(
     nom: "ABC", adresse: "13 rue Saint Bernard", ville: "Toulouse",
-    latitude: 43.608985, longitude: 1.443998)
+    latitude: 43.608985, longitude: 1.443998,image: "cinemaabc")
 
 let diagonal = Cinema(
     nom: "Diagonal-Capitole", adresse: "5, rue de Verdun", ville: "Montpellier",
-    latitude: 43.606863, longitude: 3.880948)
+    latitude: 43.606863, longitude: 3.880948,image: "cinemadiagonal")
 
 let utopiaMontpellier = Cinema(
     nom: "Utopia Montpellier", adresse: "5 Avenue du Dr Pezet", ville: "Montpellier",
-    latitude: 43.628229, longitude: 3.868362)
+    latitude: 43.628229, longitude: 3.868362,image: "cinemautopiaMontpellier")
+
+// Tableau des cinémas : ForEach(cinemas) { cinema in ... }
+let cinemas: [Cinema] = [
+    manutention, tournefeuille, borderouge, republique,
+    semaphore, cratere, abc, diagonal, utopiaMontpellier
+]
 
 // MARK: - Séances (20)
 let seances: [Seance] = [

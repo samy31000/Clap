@@ -8,14 +8,32 @@
 import SwiftUI
 
 struct ContentView: View {
+
+    @State private var selection: Int = 0
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Salut  c'est Lenath")
-        }
-        .padding()
+        TabView(selection: $selection) {
+            Tab("Films", systemImage: "film",value: 0) {
+                Text("Films")
+//            enlever le text et MettrelabonneView()
+
+            }
+            
+
+
+            Tab("Cinémas", systemImage: "popcorn",value: 1) {
+                TheatersView()
+            }
+
+
+            Tab("Pro", systemImage: "lock", value: 2) {
+                Text("Cinémas")
+//            enlever le text et MettrelabonneView()
+
+            }
+            
+            
+        }//fin tabview
     }
 }
 
