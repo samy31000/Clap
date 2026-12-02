@@ -37,9 +37,9 @@ struct ConnexionView: View {
 
                 VStack {
                     
-                    Image("AppIcon")
-                        .resizable()
-//
+                    Image("movieclapper")
+                        .scaledToFit()
+                    
                     Text("Bienvenue")
                         .font(.largeTitle)
                         .foregroundStyle(.white)
