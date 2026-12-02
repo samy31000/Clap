@@ -20,7 +20,7 @@ enum RoleProfil: String, CaseIterable, Identifiable, Codable {
 }
 
 
-// utilisable pour swiftdata mais que le profil
+// utilisable pour swiftdata
 @Model
 final class Profil {
     var nom: String
@@ -30,11 +30,21 @@ final class Profil {
     var ville: String
     var biographie: String
     var siteOuReseau: String?
-    var photo: String = "avatar"    // mettre le nom de limage dans les assest
+    var photo: String = "avatar"
+    var identifiantExterne: String?
+    var dateCreation: Date
+    
+    var dateAcceptationCGU: Date?
+    var versionCGUAcceptee: String? = nil
+    var fournisseur: String
+
     
     
     init(nom: String, prenom: String, email: String, role: RoleProfil, ville: String,
-         biographie: String = "", siteOuReseau: String? = nil, photo: String = "avatar") {
+         biographie: String = "", siteOuReseau: String? = nil, photo: String = "avatar",
+         identifiantExterne: String? = nil, dateCreation: Date = Date(),
+         dateAcceptationCGU: Date? = nil, versionCGUAcceptee: String? = nil,
+         fournisseur: String = "local") {
         self.nom = nom
         self.prenom = prenom
         self.email = email
@@ -43,6 +53,12 @@ final class Profil {
         self.biographie = biographie
         self.siteOuReseau = siteOuReseau
         self.photo = photo
+        self.identifiantExterne = identifiantExterne
+        self.dateCreation = dateCreation
+        self.dateAcceptationCGU = dateAcceptationCGU
+        self.versionCGUAcceptee = versionCGUAcceptee
+        self.fournisseur = fournisseur
+
     }
 }
 
