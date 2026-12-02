@@ -1,0 +1,171 @@
+//
+//  ConnexionView.swift
+//  Clap
+//
+//  Created by Angela TEOTONIO on 01/12/2026.
+//
+
+import SwiftUI
+import SwiftData
+
+struct ConnexionView: View {
+
+    // MARK: - Environnement
+
+    @Environment(\.modelContext)
+    private var modelContext
+
+    // MARK: - États de la vue
+
+    @State private var viewModel = ConnexionViewModel()
+
+    @State private var isPasswordVisible: Bool = false
+    @State private var isPasswordForgotten: Bool = false
+
+    @State private var profilExistant: Profil? = nil
+
+    // MARK: - Vue principale
+
+    var body: some View {
+
+        NavigationStack {
+
+            ZStack {
+
+                Color.fondEcran
+                    .ignoresSafeArea()
+
+                VStack {
+                    
+                    Image("AppIcon")
+//                        .resizable()
+                    Text("Bienvenue")
+                        .font(.largeTitle)
+                        .foregroundStyle(.white)
+                    Text("En vous connectant, vous acceptez nos")
+                        .font(.title3)
+                        .foregroundStyle(.fondRubrique)
+                        .italic()
+                    Text("Conditions et politique de confidentialité")
+                        .font(.corpsFort)
+                        .foregroundStyle(.fondAffiche)
+                    TextField(
+                        "E-mail",
+                        text: $viewModel.pEmail
+                    )
+                    .textFieldStyle(CinemaTextFieldStyle())
+
+                    passwordField
+                    
+                    HStack {
+                        Spacer()
+                        Button("Mot de passe oublié ?") {
+                            isPasswordForgotten = true
+                        }
+                        .foregroundStyle(.fondAffiche)
+                        .bold()
+                        
+                        if isPasswordForgotten == true {
+                            NavigationLink {
+                                
+                                ForgotPasswordView()
+                                
+                            } label: {
+                                
+                                Text("Mot de passe oublié")
+                            }
+                        }
+                    }
+                    
+
+                    Button("Se connecter") {
+
+                        connexion()
+                    }
+                    .buttonStyle(CinemaButtonStyle())
+
+                    if !viewModel.messageErreur.isEmpty {
+
+                        Text(viewModel.messageErreur)
+                            .foregroundStyle(.red)
+                    }
+
+                    NavigationLink {
+
+                        CreateProfilView()
+
+                    } label: {
+
+                        Text("S'inscrire")
+                            
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Composants graphiques
+
+    private var passwordField: some View {
+
+        ZStack {
+
+            if isPasswordVisible {
+
+                TextField(
+                    "Mot de passe",
+                    text: $viewModel.pPWD
+                )
+                .textFieldStyle(CinemaTextFieldStyle())
+
+            } else {
+
+                SecureField(
+                    "Mot de passe",
+                    text: $viewModel.pPWD
+                )
+                .textFieldStyle(CinemaTextFieldStyle())
+            }
+            
+            Button {
+
+                isPasswordVisible.toggle()
+
+            } label: {
+                Spacer()
+                Image(
+                    systemName: isPasswordVisible
+                        ? "eye"
+                        : "eye.slash"
+                )
+            }
+        }
+    }
+
+    // MARK: - Actions de la vue
+
+    private func connexion() {
+
+        let repository = ProfilRepository(
+            modelContext: modelContext
+        )
+
+        profilExistant = viewModel.rechercherProfil(
+            repository: repository
+        )
+
+        // Authentification à implémenter
+        // avant d'ouvrir la session utilisateur.
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+
+    ConnexionView()
+        .modelContainer(
+            for: Profil.self,
+            inMemory: true
+        )
+}
