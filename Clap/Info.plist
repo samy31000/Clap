@@ -6,6 +6,12 @@
 	<array>
 		<string>Inter_18pt-Regular.ttf</string>
 		<string>Inter_18pt-Bold.ttf</string>
+		<string>Inter_18pt-Italic.ttf</string>
+		<string>Inter_18pt-SemiBold.ttf</string>
+		<string>DMSans_18pt-Regular.ttf</string>
+		<string>DMSans_18pt-Bold.ttf</string>
+		<string>DMSans_18pt-Italic.ttf</string>
+		<string>DMSans_18pt-SemiBold.ttf</string>
 	</array>
 </dict>
 </plist>
