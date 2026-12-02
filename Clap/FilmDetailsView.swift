@@ -16,6 +16,10 @@ struct FilmDetailsView: View {
             Color(.fondEcran)
             VStack(alignment: .leading) {
                 HStack{
+                  
+                    Image(systemName: "heart")
+                      .clipShape(Circle())
+                      .padding(.horizontal, 50)
                 }
                 Text("SYNOPSIS")
                     .font(.title)
