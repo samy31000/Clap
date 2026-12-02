@@ -49,11 +49,18 @@ struct ConnexionView: View {
                     Text("Conditions et politique de confidentialité")
                         .font(.corpsFort)
                         .foregroundStyle(.fondAffiche)
-                    TextField(
-                        "E-mail",
-                        text: $viewModel.pEmail
-                    )
-                    .textFieldStyle(CinemaTextFieldStyle())
+                    HStack {
+                        
+                        TextField(
+                            "E-mail",
+                            text: $viewModel.pEmail
+                        )
+                        Spacer()
+                        Image(systemName: "envelope")
+                    }
+                    .cinemaFieldStyle()
+                    .padding()
+//                    .textFieldStyle(CinemaTextFieldStyle())
 
                     passwordField
                     
@@ -116,7 +123,7 @@ struct ConnexionView: View {
                     "Mot de passe",
                     text: $viewModel.pPWD
                 )
-                .textFieldStyle(CinemaTextFieldStyle())
+//                .textFieldStyle(CinemaTextFieldStyle())
 
             } else {
 
@@ -124,7 +131,7 @@ struct ConnexionView: View {
                     "Mot de passe",
                     text: $viewModel.pPWD
                 )
-                .textFieldStyle(CinemaTextFieldStyle())
+//                .textFieldStyle(CinemaTextFieldStyle())
             }
             
             Button {
@@ -140,6 +147,8 @@ struct ConnexionView: View {
                 )
             }
         }
+        .cinemaFieldStyle()
+        .padding()
     }
 
     // MARK: - Actions de la vue
