@@ -37,8 +37,10 @@ struct ConnexionView: View {
 
                 VStack {
                     
-                    Image("AppIcon")
-//                        .resizable()
+                    Image(systemName: "movieclapper.fill")
+                        .tint(.blue)
+                        .imageScale(.large)
+//
                     Text("Bienvenue")
                         .font(.largeTitle)
                         .foregroundStyle(.white)
