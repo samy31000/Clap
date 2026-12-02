@@ -205,35 +205,35 @@ let films: [Film] = [
 // MARK: - Cinémas
 let manutention = Cinema(
     nom: "Utopia Avignon - Manutention", adresse: "4 Rue des Esc. Sainte-Anne", ville: "Avignon",
-    latitude: 43.951642, longitude: 4.809105, image: "cinemamanutention")
+    latitude: 43.951642, longitude: 4.809105, image: "cinemaManutention")
 
 let republique = Cinema(
     nom: "Utopia Avignon - République", adresse: "5 Rue Figuière", ville: "Avignon",
-    latitude: 43.947189, longitude: 4.806829,image: "cinemarepublique")
+    latitude: 43.947189, longitude: 4.806829,image: "cinemaRepublique")
 
 let tournefeuille = Cinema(
     nom: "Utopia Tournefeuille", adresse: "Impasse du Château", ville: "Tournefeuille",
-    latitude: 43.581452, longitude: 1.345947,image: "cinematournefeuille")
+    latitude: 43.581452, longitude: 1.345947,image: "cinematourneFeuille")
 
 let borderouge = Cinema(
     nom: "Utopia Borderouge", adresse: "59 Avenue Maurice Bourgès-Maunoury", ville: "Toulouse",
-    latitude: 43.634012, longitude: 1.451637,image: "cinemaborderouge")
+    latitude: 43.634012, longitude: 1.451637,image: "cinemaBorderouge")
 
 let semaphore = Cinema(
     nom: "Le Sémaphore", adresse: "25, rue Porte-de-France", ville: "Nîmes",
-    latitude: 43.83473, longitude: 4.356651,image: "cinemasemaphore")
+    latitude: 43.83473, longitude: 4.356651,image: "cinemaSemaphore")
 
 let cratere = Cinema(
     nom: "Le Cratère", adresse: "95 Grande Rue Saint Michel", ville: "Toulouse",
-    latitude: 43.592406, longitude: 1.438723,image: "cinemacratere")
+    latitude: 43.592406, longitude: 1.438723,image: "cinemaCratere")
 
 let abc = Cinema(
     nom: "ABC", adresse: "13 rue Saint Bernard", ville: "Toulouse",
-    latitude: 43.608985, longitude: 1.443998,image: "cinemaabc")
+    latitude: 43.608985, longitude: 1.443998,image: "cinemaAbc")
 
 let diagonal = Cinema(
     nom: "Diagonal-Capitole", adresse: "5, rue de Verdun", ville: "Montpellier",
-    latitude: 43.606863, longitude: 3.880948,image: "cinemadiagonal")
+    latitude: 43.606863, longitude: 3.880948,image: "cinemadagonal")
 
 let utopiaMontpellier = Cinema(
     nom: "Utopia Montpellier", adresse: "5 Avenue du Dr Pezet", ville: "Montpellier",
