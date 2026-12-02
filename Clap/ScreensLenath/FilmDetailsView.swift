@@ -19,8 +19,20 @@ struct FilmDetailsView: View {
                   
                     Image(systemName: "heart")
                       .clipShape(Circle())
-                      .padding(.horizontal, 50)
+                    
+                    Image(systemName: "square.and.arrow.down")
+                    .clipShape(Circle())
                 }
+                
+                HStack{
+                    VStack{
+                        ZStack{
+              //              Image("La Gravida")
+           //                     .frame(weight: 50, height: 30)
+                        }
+                    }
+                }
+                
                 Text("SYNOPSIS")
                     .font(.title)
                 //     Text(film.description)
@@ -33,6 +45,7 @@ struct FilmDetailsView: View {
                       .frame(width: 320, height: 30)
                       .cornerRadius(10)
 
+                    
                     HStack {
                     Image(systemName: "ticket.perforated")
                         Text("Athénée")
