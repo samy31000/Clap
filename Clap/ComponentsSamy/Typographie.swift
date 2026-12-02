@@ -8,8 +8,17 @@
 import SwiftUI
 
 extension Font {
+    // Titres (DM Sans)
+    static let grandTitre = Font.custom("DMSans18pt-Bold", size: 28)
+    static let titre = Font.custom("DMSans18pt-SemiBold", size: 22)
+    static let titreSection = Font.custom("DMSans18pt-Bold", size: 18)
+
+    // Corps & UI (Inter)
     static let corps = Font.custom("Inter18pt-Regular", size: 17)
+    static let corpsSemiFort = Font.custom("Inter18pt-SemiBold", size: 17)
     static let corpsFort = Font.custom("Inter18pt-Bold", size: 17)
+    static let sousTitreFort = Font.custom("Inter18pt-Bold", size: 14)
+    static let sousTitreItalique = Font.custom("Inter18pt-Italic", size: 14)
     static let legende = Font.custom("Inter18pt-Regular", size: 13)
     static let etiquette = Font.custom("Inter18pt-Bold", size: 12)
 }
