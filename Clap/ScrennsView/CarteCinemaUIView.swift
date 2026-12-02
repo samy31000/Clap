@@ -1,0 +1,103 @@
+//
+//  CarteCinemaUIView.swift
+//  Clap
+//
+//  Created by  Ixart on 02/12/2026.
+//
+
+import SwiftUI
+
+struct CarteCinemaUIView: View {
+    let cinema: Cinema
+    let carte: Color
+    let or: Color
+    
+   
+
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 14) {
+                
+                //Affiche du film que je dois remplacer par une image d'un cinema
+                
+                
+//                Image(cinema.image)
+//                    .resizable()
+//                    .scaledToFill()
+//                    .frame(width: 100, height: 100)
+//                    .clipShape(RoundedRectangle(cornerRadius: 25))
+                
+                
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(red: 9/255, green: 76/255, blue: 124/255))
+                    .frame(width: 86, height: 86)
+                    .overlay(Image(systemName: "film")
+                        .font(.title)
+                        .foregroundStyle(.white.opacity(0.7)))
+                
+                
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack{
+                        Text("CINÉMA")
+                            .font(.caption.bold())
+                            .foregroundStyle(.fondTextItalique.opacity(0.7))
+                        Spacer()
+                        
+                        Text("0.8km")
+                            .foregroundStyle(.fondTextItalique.opacity(0.7))
+                            .italic()
+                            .bold()
+                        
+                    }//fin hsatck
+                    
+                    
+                    Text(cinema.nom)
+                        .font(.title3.bold())
+                        .foregroundStyle(.white)
+                    Label(cinema.adresse, systemImage: "mappin")
+                        .italic()
+                        .foregroundStyle(.fondTextItalique.opacity(0.7))
+                }//fin vstack
+                
+                
+            }//fin hstack
+            Divider()
+                .frame(width: 360, height: 20)
+                .foregroundStyle(.gray)
+            
+            HStack {
+                Text("Séances aujourd'hui")
+                    .italic()
+                    .foregroundStyle(.white.opacity(0.7))
+                Spacer()
+                
+                Button {
+                    //a mettre une action
+                } label: {
+                    HStack{
+                        Text("Voir →")
+                            .bold()
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 30)
+                            .padding(.vertical, 6)
+                            .background(Color.yellow)
+                            .cornerRadius(20)
+                    }//finhstack
+                }
+            }//fin hstack
+            
+            
+            
+            
+        }//fin vstack
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16).fill(carte))
+        
+    }//fin body
+}
+
+#Preview {
+    CarteCinemaUIView(cinema: manutention, carte: Color.fondRS, or: Color.yellow)
+}
