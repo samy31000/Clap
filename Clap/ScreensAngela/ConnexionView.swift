@@ -8,35 +8,42 @@
 import SwiftUI
 import SwiftData
 
+
 struct ConnexionView: View {
-
+    
     // MARK: - Environnement
-
+    
     @Environment(\.modelContext)
     private var modelContext
     
     @State private var session = SessionViewModel()
     
     // MARK: - États de la vue
-
+    
     @State private var viewModel = ConnexionViewModel()
+    
+    // MARK: - Propriétés
+    
+    
+    @State private var showConditions: Bool = false
 
+    
     @State private var isPasswordVisible: Bool = false
     @State private var isPasswordForgotten: Bool = false
-
+    
     @State private var profilExistant: Profil? = nil
-
+    
     // MARK: - Vue principale
-
+    
     var body: some View {
-
+        
         NavigationStack {
-           
-                ZStack {
-                    
-                    Color.fondEcran
-                        .ignoresSafeArea()
-                    ScrollView {
+            
+            ZStack {
+                
+                Color.fondEcran
+                    .ignoresSafeArea()
+                ScrollView {
                     VStack {
                         
                         Image("logo")
@@ -45,17 +52,22 @@ struct ConnexionView: View {
                             .frame(width: 150)
                         
                         Text("Bienvenue")
-//                            .font(.largeTitle)
-//                            .foregroundStyle(.white)
+                        //                            .font(.largeTitle)
+                        //                            .foregroundStyle(.white)
                             .titreFieldStyle()
-                        
                         Text("En vous connectant, vous acceptez nos")
                             .font(.title3)
                             .foregroundStyle(.fondRubrique)
                             .italic()
-                        Text("Conditions et politique de confidentialité")
-                            .font(.corpsFort)
-                            .foregroundStyle(.fondAffiche)
+                        Button {
+                            showConditions = true
+                        } label: {
+                            
+                            Text("Conditions et politique de confidentialité")
+                                .font(.corpsFort)
+                                .foregroundStyle(.fondAffiche)
+                                .underline()
+                        }
                         HStack {
                             
                             TextField(
@@ -116,8 +128,18 @@ struct ConnexionView: View {
                     }
                 }
             }
+            
+            
+            
+            
         }
-    }
+        .sheet(isPresented: $showConditions) {
+            
+            ConditionsView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+            } // fin Body
 
     // MARK: - Composants graphiques
 
@@ -186,3 +208,4 @@ struct ConnexionView: View {
             inMemory: true
         )
 }
+
