@@ -105,13 +105,12 @@ struct Seance: Identifiable, Hashable {
     let cinema: Cinema
     let debut: Date
     let version: VersionFilm
-    var horaire: String { debut.formatted(date: .omitted, time: .shortened) }
+    var horaire: String { debut.formatted(date: .omitted, time: .shortened) }// pour l'heure
 }
 
 
 
 
-//les affiches sont des liens (AsyncImage) remplacé si jamais avec assetes si on change...
 private func date(_ s: String) -> Date {
     let f = DateFormatter()
     f.locale = Locale(identifier: "fr_FR")
@@ -195,7 +194,7 @@ let paper = Film(
    realisateur: "James Gray", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/63/63d7a5fa-f094-4f76-8e2b-7f403265b142.mp4",
    estArtEtEssai: true, estCoupDeCoeur: false)
 
-// Tableau des films 10 en tout : ForEach(films) { film in ........ }
+// Tableau des films 10 ForEach(films) { film in ........ }
 let films: [Film] = [
     gabin, gradiva, braves, femme, maman,
     moulin, marieClaire, soldat, toi, paper
