@@ -22,19 +22,19 @@ struct CarteCinemaUIView: View {
                 //Affiche du film que je dois remplacer par une image d'un cinema
                 
                 
-//                Image(cinema.image)
-//                    .resizable()
-//                    .scaledToFill()
-//                    .frame(width: 100, height: 100)
-//                    .clipShape(RoundedRectangle(cornerRadius: 25))
+                Image(cinema.image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 100, height: 100)
+                    .clipShape(RoundedRectangle(cornerRadius: 25))
                 
                 
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(red: 9/255, green: 76/255, blue: 124/255))
-                    .frame(width: 86, height: 86)
-                    .overlay(Image(systemName: "film")
-                        .font(.title)
-                        .foregroundStyle(.white.opacity(0.7)))
+//                RoundedRectangle(cornerRadius: 12)
+//                    .fill(Color(red: 9/255, green: 76/255, blue: 124/255))
+//                    .frame(width: 86, height: 86)
+//                    .overlay(Image(systemName: "film")
+//                        .font(.title)
+//                        .foregroundStyle(.white.opacity(0.7)))
                 
                 
                 
@@ -63,9 +63,9 @@ struct CarteCinemaUIView: View {
                 
                 
             }//fin hstack
-            Divider()
-                .frame(width: 360, height: 20)
-                .foregroundStyle(.gray)
+            Rectangle()
+                .fill(Color.fondTextItalique.opacity(0.5))
+                .frame(width: 330, height: 1)                             
             
             HStack {
                 Text("Séances aujourd'hui")

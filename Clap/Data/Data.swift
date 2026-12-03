@@ -203,41 +203,67 @@ let films: [Film] = [
 
 
 // MARK: - Cinémas
+
+
 let manutention = Cinema(
     nom: "Utopia Avignon - Manutention", adresse: "4 Rue des Esc. Sainte-Anne", ville: "Avignon",
-    latitude: 43.951642, longitude: 4.809105, image: "cinemaManutention")
+    latitude: 43.951642, longitude: 4.809105, image: "cinemaManutention",
+    note: 4.6, nombreAvis: 1509, tarifPlein: 7.5, tarifReduit: 5.0,
+    siteWeb: "https://www.cinemas-utopia.org/avignon/")
 
 let republique = Cinema(
     nom: "Utopia Avignon - République", adresse: "5 Rue Figuière", ville: "Avignon",
-    latitude: 43.947189, longitude: 4.806829,image: "cinemaRepublique")
+    latitude: 43.947189, longitude: 4.806829, image: "cinemaRepublique",
+    note: 4.6, nombreAvis: 183, tarifPlein: 7.5, tarifReduit: 5.0,
+    siteWeb: "https://www.cinemas-utopia.org/avignon/")
 
 let tournefeuille = Cinema(
     nom: "Utopia Tournefeuille", adresse: "Impasse du Château", ville: "Tournefeuille",
-    latitude: 43.581452, longitude: 1.345947,image: "cinematourneFeuille")
+    latitude: 43.581452, longitude: 1.345947, image: "cinematourneFeuille",
+    note: 4.6, nombreAvis: 2813,
+    tarifPlein: 8.0, tarifReduit: 5.0,
+    siteWeb: "https://www.cinemas-utopia.org")
 
 let borderouge = Cinema(
     nom: "Utopia Borderouge", adresse: "59 Avenue Maurice Bourgès-Maunoury", ville: "Toulouse",
-    latitude: 43.634012, longitude: 1.451637,image: "cinemaBorderouge")
+    latitude: 43.634012, longitude: 1.451637, image: "cinemaBorderouge",
+    note: 4.6, nombreAvis: 765,
+    tarifPlein: 8.0, tarifReduit: 5.0,
+    siteWeb: "https://www.cinemas-utopia.org")
 
 let semaphore = Cinema(
     nom: "Le Sémaphore", adresse: "25, rue Porte-de-France", ville: "Nîmes",
-    latitude: 43.83473, longitude: 4.356651,image: "cinemaSemaphore")
+    latitude: 43.83473, longitude: 4.356651, image: "cinemaSemaphore",
+    note: 4.7, nombreAvis: 1362, tarifPlein: 8.0, tarifReduit: 5.5,
+    siteWeb: "https://www.cinema-semaphore.fr")
 
 let cratere = Cinema(
     nom: "Le Cratère", adresse: "95 Grande Rue Saint Michel", ville: "Toulouse",
-    latitude: 43.592406, longitude: 1.438723,image: "cinemaCratere")
+    latitude: 43.592406, longitude: 1.438723, image: "cinemaCratere",
+    note: 4.5, nombreAvis: 288,
+    tarifPlein: 7.0, tarifReduit: 4.0,
+    siteWeb: "https://www.cinemalecratere.fr")
 
 let abc = Cinema(
     nom: "ABC", adresse: "13 rue Saint Bernard", ville: "Toulouse",
-    latitude: 43.608985, longitude: 1.443998,image: "cinemaAbc")
+    latitude: 43.608985, longitude: 1.443998, image: "cinemaAbc",
+    note: 4.6, nombreAvis: 1041,
+    tarifPlein: 8.0, tarifReduit: 4.5,
+    siteWeb: "https://abc-toulouse.fr")
 
 let diagonal = Cinema(
     nom: "Diagonal-Capitole", adresse: "5, rue de Verdun", ville: "Montpellier",
-    latitude: 43.606863, longitude: 3.880948,image: "cinemadagonal")
+    latitude: 43.606863, longitude: 3.880948, image: "cinemadagonal",
+    note: 4.5, nombreAvis: 1675, tarifPlein: 8.0, tarifReduit: 5.0,
+    siteWeb: "http://www.cinediagonal.com")
 
 let utopiaMontpellier = Cinema(
     nom: "Utopia Montpellier", adresse: "5 Avenue du Dr Pezet", ville: "Montpellier",
-    latitude: 43.628229, longitude: 3.868362,image: "cinemautopiaMontpellier")
+    latitude: 43.628229, longitude: 3.868362, image: "cinemautopiaMontpellier",
+    note: 4.7, nombreAvis: 832, tarifPlein: 7.0, tarifReduit: 4.5,
+    siteWeb: "https://www.cinemas-utopia.org")
+
+
 
 // Tableau des cinémas : ForEach(cinemas) { cinema in ... }
 let cinemas: [Cinema] = [
