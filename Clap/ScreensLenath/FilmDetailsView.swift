@@ -11,13 +11,13 @@ struct FilmDetailsView: View {
 // Pour le changement d'état concernant le bouton Play de la bande annonce
  @State private var isActive = false
  // J'ai déclaré ici le id du film sélectionné ici
-    let film = Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "https://cinemedia.cine.digital/medias/1/be/be6dc464-0c81-4a1d-be12-4c4cec310d50.jpeg", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
+    let film = Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
    
     var body: some View {
         
         ZStack {
             Color(.fondEcran)
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 30) {
                 HStack{
                     Image(systemName: "heart")
                       .clipShape(Circle())
@@ -31,8 +31,9 @@ struct FilmDetailsView: View {
    // Ici ZStack pour mettre aussi le bouton lecture de la bande annonce du film
                         ZStack{
     // Je ne suis pas sûr pour le lien lié à l'image, ou il faut une image de l'affiche du film sélectionné ?
-                          Image( "https://cinemedia.cine.digital/medias/1/f5/f5065bcd-5bb7-4e47-9783-333476d3983d.jpeg")
-                            .frame(width: 180, height: 100)
+                         // Image( "https://cinemedia.cine.digital/medias/1/f5/f5065bcd-5bb7-4e47-9783-333476d3983d.jpeg")
+                            AsyncImage(url: URL(string: film.affiche))
+                            .frame(width: 180, height: 140)
                             Button(action: {
       // Il faut coder le renvoi vers la bande annonce
                                 isActive.toggle()
@@ -69,7 +70,9 @@ struct FilmDetailsView: View {
                            }
                         HStack{
                             Image(systemName: "mappin.and.ellipse")
+                                .foregroundStyle(.fondAffiche)
                             Text("2 salles près de vous")
+                                .foregroundStyle(.fondAffiche)
                         }
                         Text("Voir les salles")
                             .foregroundStyle(.white)
@@ -83,6 +86,7 @@ struct FilmDetailsView: View {
                 ZStack{
                     Text(film.synopsis)
                         .frame(width: 320, height: 140)
+                        .foregroundStyle(.white)
                         .clipShape(RoundedRectangle(cornerRadius: 5))
                 }
                 //     Text(film.description)
