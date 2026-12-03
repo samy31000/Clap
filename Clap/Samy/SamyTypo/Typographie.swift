@@ -8,6 +8,7 @@
 import SwiftUI
 
 extension Font {
+    
     // Titres (DM Sans)
     static let grandTitre = Font.custom("DMSans18pt-Bold", size: 28)
     static let titre = Font.custom("DMSans18pt-SemiBold", size: 22)
@@ -24,6 +25,7 @@ extension Font {
 }
 
 extension CGFloat {
+    
     // Corner radius
     static let rayonS: CGFloat = 8
     static let rayonM: CGFloat = 14

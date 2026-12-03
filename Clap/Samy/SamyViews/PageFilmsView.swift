@@ -11,24 +11,36 @@ struct PageFilmsView: View {
     @State private var viewModel = FilmsViewModel()
 
     private let colonnes = [
-        GridItem(.flexible(), spacing: .espace4),
-        GridItem(.flexible(), spacing: .espace4)
+        GridItem(.flexible()),
+        GridItem(.flexible())
     ]
 
     var body: some View {
+        // NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: .espace6) {
-                // manque logo Clap
+                Image(.logo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+                    .accessibilityLabel("Clap")
+
                 entete
                 sousTitre
                 grille
             }
+            .foregroundStyle(.white)
             .padding(.horizontal, .espace4)
         }
         .background(Color(.fondEcran).ignoresSafeArea())
+        // .navigationDestination(for: Film.self) { film in
+        //     FilmDetailsView(film: film)
+        // }
+        // }
     }
 
-    // Titre + boutons
+    // Titre page + Boutons filtre et recherche
     private var entete: some View {
         HStack {
             Text("Films")
@@ -40,7 +52,6 @@ struct PageFilmsView: View {
             Button { } label: { Image(systemName: "magnifyingglass") }
                 .accessibilityLabel("Rechercher")
         }
-        .foregroundStyle(.white)
     }
 
     // "À l'affiche" + compteur
@@ -48,7 +59,6 @@ struct PageFilmsView: View {
         HStack {
             Text("À l'affiche")
                 .font(.titreSection)
-                .foregroundStyle(.white)
             Spacer()
             Text(viewModel.compteurTexte)
                 .font(.sousTitreItalique)
@@ -58,10 +68,15 @@ struct PageFilmsView: View {
 
     // Grille 2 colonnes
     private var grille: some View {
-        LazyVGrid(columns: colonnes, spacing: .espace6) {
+        LazyVGrid(columns: colonnes, spacing: .espace4) {
             ForEach(viewModel.filmsAffiches) { film in
+                // NavigationLink {
+                //     FilmDetailsView(film: film)
+                // } label: {
                 FilmCardView(film: film,
                              sallesTexte: viewModel.sallesTexte(pour: film))
+                // }
+                // .buttonStyle(.plain)
             }
         }
     }

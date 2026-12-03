@@ -5,8 +5,11 @@ struct FilmCardView: View {
     let sallesTexte: String?
 
     var body: some View {
+        
+        // Agencement
+        
         VStack(alignment: .leading, spacing: .espace2) {
-            afficheView
+            affiche
 
             Text(film.titre)
                 .font(.corpsFort)
@@ -25,39 +28,52 @@ struct FilmCardView: View {
                     .lineLimit(1)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var afficheView: some View {
-        AsyncImage(url: URL(string: film.affiche)) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
-            Color(.fondAffiche)
-                .overlay { ProgressView() }
-        }
-        .frame(maxWidth: .infinity)
-        .aspectRatio(2/3, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+    
+    // Affiche
+    
+    private var affiche: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 240)
+            .overlay {
+                AsyncImage(url: URL(string: film.affiche)) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        Color(.fondAffiche).overlay { ProgressView() }
+                    }
+                }
+            }
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+            .overlay(alignment: .topLeading) {
+                if film.estCoupDeCoeur {
+                    Label("Coup de cœur", systemImage: "heart.fill")
+                        .font(.etiquette)
+                        .foregroundStyle(Color(.fondText))
+                        .padding(.horizontal, .espace2)
+                        .padding(.vertical, .espace1)
+                        .background(Color(.fondAffiche), in: Capsule())
+                        .padding(.espace2)
+                }
+            }
     }
 }
 
 #Preview {
     FilmCardView(
         film: Film(
-            titre: "Un bon petit soldat",
-            genre: "Drame",
-            duree: 103,
-            synopsis: "Nouvellement embauchée dans le département des Ressources Humaines...",
+            titre: "Un bon petit soldat", genre: "Drame", duree: 103,
+            synopsis: "",
             affiche: "https://cinemedia.cine.digital/medias/1/25/25bcc25a-12fe-4f48-82fe-e1309e6d282c.jpeg",
             realisateur: "Stéphane Brizé",
             bandeAnnonce: "https://cinemedia.cine.digital/medias/1/12/1292b5e5-da7a-44ff-8bdd-ffd8e0a7e401.mp4",
-            estArtEtEssai: true,
-            estCoupDeCoeur: true
+            estArtEtEssai: true, estCoupDeCoeur: true
         ),
         sallesTexte: "2 salles près de vous"
     )
-    .frame(width: 180)
-    .padding()
-    .background(Color(.fondEcran))
+    .frame(width: 180).padding().background(Color(.fondEcran))
 }
