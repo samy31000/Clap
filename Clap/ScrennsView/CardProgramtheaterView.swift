@@ -102,9 +102,6 @@ struct CardProgramtheaterView: View {
                         }
                     }
                     
-                    
-                    
-                    
                 }//FIN HSATCK AVIS
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)

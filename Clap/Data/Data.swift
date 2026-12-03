@@ -37,6 +37,7 @@ final class Profil {
     var dateAcceptationCGU: Date?
     var versionCGUAcceptee: String? = nil
     var fournisseur: String
+    
 
     
     
