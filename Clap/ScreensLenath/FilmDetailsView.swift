@@ -8,15 +8,17 @@
 import SwiftUI
 
 struct FilmDetailsView: View {
- //   let film: Film
- //   let film = Film
+// Pour le changement d'état concernant le bouton Play de la bande annonce
+ @State private var isActive = false
+ // J'ai déclaré ici le id du film sélectionné ici
+    let film = Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "https://cinemedia.cine.digital/medias/1/be/be6dc464-0c81-4a1d-be12-4c4cec310d50.jpeg", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
+   
     var body: some View {
         
         ZStack {
             Color(.fondEcran)
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack{
-                  
                     Image(systemName: "heart")
                       .clipShape(Circle())
                     
@@ -26,22 +28,70 @@ struct FilmDetailsView: View {
                 
                 HStack{
                     VStack{
+   // Ici ZStack pour mettre aussi le bouton lecture de la bande annonce du film
                         ZStack{
-              //              Image("La Gravida")
-           //                     .frame(weight: 50, height: 30)
+    // Je ne suis pas sûr pour le lien lié à l'image, ou il faut une image de l'affiche du film sélectionné ?
+                          Image( "https://cinemedia.cine.digital/medias/1/f5/f5065bcd-5bb7-4e47-9783-333476d3983d.jpeg")
+                            .frame(width: 180, height: 100)
+                            Button(action: {
+      // Il faut coder le renvoi vers la bande annonce
+                                isActive.toggle()
+                            }) {
+                                ZStack{
+                                    RoundedRectangle(cornerRadius: 12)
+                                                .fill(.fondCommentaire)
+                                                .frame(width: 70, height: 50)
+                                    HStack{
+                                        Image(systemName: "play")
+                                            .foregroundStyle(.white)
+                                        Text("Play")
+                                            .foregroundStyle(.white)
+                   
+                                    }
+                             
+                                }
+                            }
+                           
                         }
+                    }
+                    VStack{
+                        Text("La Gradiva")
+                            .foregroundStyle(.white)
+                        Text("Drame ° 14h35")
+                        HStack{
+                            Text("VOST")
+           //                     .clipShape(Capsule())
+                                .foregroundStyle(.fondCommentaire)
+                                .clipShape(Capsule())
+                            Text("Art et Essai")
+                                .clipShape(Capsule())
+                            .foregroundStyle(.fondCommentaire)
+                           }
+                        HStack{
+                            Image(systemName: "mappin.and.ellipse")
+                            Text("2 salles près de vous")
+                        }
+                        Text("Voir les salles")
+                            .foregroundStyle(.white)
+                            .clipShape(Capsule())
                     }
                 }
                 
                 Text("SYNOPSIS")
-                    .font(.title)
+                    .font(.title2)
+                
+                ZStack{
+                    Text(film.synopsis)
+                        .frame(width: 320, height: 140)
+                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                }
                 //     Text(film.description)
                 Text("OÙ LE VOIR")
-                    .font(.title)
+                    .font(.title2)
                 ZStack{
                     
                     Rectangle()
-                      .fill(Color.blue)
+                      .fill(Color.fondCommentaire)
                       .frame(width: 320, height: 30)
                       .cornerRadius(10)
 
@@ -49,17 +99,19 @@ struct FilmDetailsView: View {
                     HStack {
                     Image(systemName: "ticket.perforated")
                         Text("Athénée")
+                            .foregroundStyle(.white)
                         Text("0,8 Km")
                 }
             }
                 ZStack {
                     Rectangle()
-                      .fill(Color.blue)
+                      .fill(Color.fondCommentaire)
                       .frame(width: 320, height: 30)
                       .cornerRadius(10)
                     HStack{
                         Image(systemName: "ticket.perforated")
                         Text("Le Sémaphore")
+                            .foregroundStyle(.white)
                         Text("2,3 Km")
                         
                     }
