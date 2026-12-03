@@ -17,7 +17,7 @@ struct CinemaTextFieldStyle: TextFieldStyle {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color.fondCase)
+            .background(Color.fondRubrique)
             .clipShape(Capsule())
             .padding()
     }

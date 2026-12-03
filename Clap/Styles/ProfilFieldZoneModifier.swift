@@ -17,7 +17,7 @@ struct ProfilFielZonedModifier: ViewModifier {
             .padding(.horizontal, 14)
             .frame(height: 54)
             .frame(maxWidth: .infinity)
-            .background(Color.fondRubrique)
+            .background(Color.fondCase)
             .clipShape(
                 RoundedRectangle(cornerRadius: .rayonM)
             )
