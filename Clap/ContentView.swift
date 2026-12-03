@@ -17,9 +17,7 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab("Films", systemImage: "film",value: 0) {
-                Text("Films")
-//            enlever le text et MettrelabonneView()
-
+                PageFilmsView()
             }
             
 
@@ -29,10 +27,8 @@ struct ContentView: View {
             }
 
 
-            Tab("Pro", systemImage: "lock", value: 2) {
-                Text("Cinémas")
-//            enlever le text et MettrelabonneView()
-
+            Tab("Profil", systemImage: "lock", value: 2) {
+                EspaceProfilView()
             }
             
             
