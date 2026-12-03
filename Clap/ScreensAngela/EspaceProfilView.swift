@@ -10,7 +10,13 @@ import SwiftUI
 struct EspaceProfilView: View {
     var body: some View {
         NavigationStack {
-            Text("Vue Parente de ConnexionView à utiliser pour la TabView")
+            NavigationLink {
+                ConnexionView()
+            } label: {
+                Text("Profil")
+            }
+
+             
         }
     }
 }
