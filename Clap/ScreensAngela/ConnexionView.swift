@@ -14,7 +14,9 @@ struct ConnexionView: View {
 
     @Environment(\.modelContext)
     private var modelContext
-
+    
+    @State private var session = SessionViewModel()
+    
     // MARK: - États de la vue
 
     @State private var viewModel = ConnexionViewModel()
@@ -43,8 +45,10 @@ struct ConnexionView: View {
                             .frame(width: 150)
                         
                         Text("Bienvenue")
-                            .font(.largeTitle)
-                            .foregroundStyle(.white)
+//                            .font(.largeTitle)
+//                            .foregroundStyle(.white)
+                            .titreFieldStyle()
+                        
                         Text("En vous connectant, vous acceptez nos")
                             .font(.title3)
                             .foregroundStyle(.fondRubrique)
