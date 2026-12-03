@@ -29,83 +29,86 @@ struct ConnexionView: View {
     var body: some View {
 
         NavigationStack {
-
-            ZStack {
-
-                Color.fondEcran
-                    .ignoresSafeArea()
-
-                VStack {
+           
+                ZStack {
                     
-                    Image("movieclapper")
-                        .scaledToFit()
-                    
-                    Text("Bienvenue")
-                        .font(.largeTitle)
-                        .foregroundStyle(.white)
-                    Text("En vous connectant, vous acceptez nos")
-                        .font(.title3)
-                        .foregroundStyle(.fondRubrique)
-                        .italic()
-                    Text("Conditions et politique de confidentialité")
-                        .font(.corpsFort)
-                        .foregroundStyle(.fondAffiche)
-                    HStack {
+                    Color.fondEcran
+                        .ignoresSafeArea()
+                    ScrollView {
+                    VStack {
                         
-                        TextField(
-                            "E-mail",
-                            text: $viewModel.pEmail
-                        )
-                        Spacer()
-                        Image(systemName: "envelope")
-                    }
-                    .cinemaFieldStyle()
-                    .padding()
-//                    .textFieldStyle(CinemaTextFieldStyle())
-
-                    passwordField
-                    
-                    HStack {
-                        Spacer()
-                        Button("Mot de passe oublié ?") {
-                            isPasswordForgotten = true
+                        Image("logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 150)
+                        
+                        Text("Bienvenue")
+                            .font(.largeTitle)
+                            .foregroundStyle(.white)
+                        Text("En vous connectant, vous acceptez nos")
+                            .font(.title3)
+                            .foregroundStyle(.fondRubrique)
+                            .italic()
+                        Text("Conditions et politique de confidentialité")
+                            .font(.corpsFort)
+                            .foregroundStyle(.fondAffiche)
+                        HStack {
+                            
+                            TextField(
+                                "E-mail",
+                                text: $viewModel.pEmail
+                            )
+                            Spacer()
+                            Image(systemName: "envelope")
                         }
-                        .foregroundStyle(.fondAffiche)
-                        .bold()
+                        .cinemaFieldStyle()
+                        .padding()
+                        //                    .textFieldStyle(CinemaTextFieldStyle())
                         
-                        if isPasswordForgotten == true {
-                            NavigationLink {
-                                
-                                ForgotPasswordView()
-                                
-                            } label: {
-                                
-                                Text("Mot de passe oublié")
+                        passwordField
+                        
+                        HStack {
+                            Spacer()
+                            Button("Mot de passe oublié ?") {
+                                isPasswordForgotten = true
+                            }
+                            .foregroundStyle(.fondAffiche)
+                            .bold()
+                            
+                            if isPasswordForgotten == true {
+                                NavigationLink {
+                                    
+                                    ForgotPasswordView()
+                                    
+                                } label: {
+                                    
+                                    Text("Mot de passe oublié")
+                                }
                             }
                         }
-                    }
-                    
-
-                    Button("Se connecter") {
-
-                        connexion()
-                    }
-                    .buttonStyle(CinemaButtonStyle())
-
-                    if !viewModel.messageErreur.isEmpty {
-
-                        Text(viewModel.messageErreur)
-                            .foregroundStyle(.red)
-                    }
-
-                    NavigationLink {
-
-                        CreateProfilView()
-
-                    } label: {
-
-                        Text("S'inscrire")
+                        
+                        
+                        Button("Se connecter") {
                             
+                            connexion()
+                        }
+                        .buttonStyle(CinemaButtonStyle())
+                        
+                        if !viewModel.messageErreur.isEmpty {
+                            
+                            Text(viewModel.messageErreur)
+                                .foregroundStyle(.red)
+                        }
+                        
+                        NavigationLink {
+                            
+                            CreateProfilView()
+                            
+                        } label: {
+                            
+                            Text("S'inscrire")
+                            
+                        }
                     }
                 }
             }
