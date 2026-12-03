@@ -11,16 +11,9 @@ import Observation
 @Observable
 final class FilmsViewModel {
 
-// Données
-    private let tousLesFilms: [Film]
-    private let toutesLesSeances: [Seance]
+    private let tousLesFilms = films
+    private let toutesLesSeances = seances
 
-    init() {
-        tousLesFilms = films
-        toutesLesSeances = seances
-    }
-
-    
     // Ce que la vue montre
     var filmsAffiches: [Film] { tousLesFilms }
 
@@ -34,8 +27,7 @@ final class FilmsViewModel {
         Set(toutesLesSeances.filter { $0.film == film }.map { $0.cinema }).count
     }
 
-    // Nil quand il n'a a aucune salle : la vue n'affiche rien du coup
-  
+    // Nil quand il n'y a aucune salle (la vue n'affiche rien du coup)
     func sallesTexte(pour film: Film) -> String? {
         let nombre = nombreDeSalles(pour: film)
         guard nombre > 0 else { return nil }
