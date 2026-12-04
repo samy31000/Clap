@@ -11,32 +11,64 @@ struct FilmDetailsView: View {
 // Pour le changement d'état concernant le bouton Play de la bande annonce
  @State private var isActive = false
  // J'ai déclaré ici le id du film sélectionné ici
-    let film = Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
-   
+    let film: Film
+    
+//    (titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
+//    
+    var isHeart: Bool = false
+    
+    
     var body: some View {
         
         ZStack {
             Color(.fondEcran)
-            VStack(alignment: .leading, spacing: 30) {
-                HStack{
+       //         .ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 10) {
+                
+                HStack(alignment: .top) {
+                    Spacer()
+                    if isHeart {
+                        
                     Image(systemName: "heart")
-                      .clipShape(Circle())
-                    
+                        .clipShape(Circle())
+                }
+                    // téléchargement à gérer
                     Image(systemName: "square.and.arrow.down")
                     .clipShape(Circle())
-                }
-                
+                } // fin de HStack
+    
+ // MARK:  première partie haut
                 HStack{
+              
+        // Première colenne
                     VStack{
-   // Ici ZStack pour mettre aussi le bouton lecture de la bande annonce du film
+                        // Ici ZStack pour mettre aussi le bouton lecture de la bande annonce du film
+
                         ZStack{
     // Je ne suis pas sûr pour le lien lié à l'image, ou il faut une image de l'affiche du film sélectionné ?
                          // Image( "https://cinemedia.cine.digital/medias/1/f5/f5065bcd-5bb7-4e47-9783-333476d3983d.jpeg")
-                            AsyncImage(url: URL(string: film.affiche))
-                            .frame(width: 180, height: 140)
+             // Image à gérer pour avoir l'affichage
+                            AsyncImage(url:
+                                        URL(string: film.affiche)
+                            ){ image in
+                                image.resizable()
+                            }
+                            placeholder: {
+                                ProgressView()
+                            }
+                            .frame(width: 125, height: 125)
+                            
+                            
+//                            AsyncImage(url: URL(string: film.affiche))
+//                            .frame(width: 180, height: 160)
+                            
+      // Téléchagement vidéo à gérer
+                            
                             Button(action: {
       // Il faut coder le renvoi vers la bande annonce
                                 isActive.toggle()
+                                
+                                
                             }) {
                                 ZStack{
                                     RoundedRectangle(cornerRadius: 12)
@@ -54,10 +86,15 @@ struct FilmDetailsView: View {
                             }
                            
                         }
-                    }
+                    }  // fin de la  première colonne
+         
+       //Début de la deuxième colonne
+                    
                     VStack{
-                        Text("La Gradiva")
+                        Text(film.titre)
                             .foregroundStyle(.white)
+          // Durée dans Data en Int: à revoir (convertir)
+                        
                         Text("Drame ° 14h35")
                         HStack{
                             Text("VOST")
@@ -73,23 +110,42 @@ struct FilmDetailsView: View {
                                 .foregroundStyle(.fondAffiche)
                             Text("2 salles près de vous")
                                 .foregroundStyle(.fondAffiche)
+                       //         .frame(maxWidth: 100, alignment: .leading)
+                                .multilineTextAlignment(.leading)
+                            
                         }
+                        .padding(.horizontal, 16)
+                        
+         // Voir les salles, à revoir avec Samy pour NavigationLink
+//                        NavigationLink {
+//                            PageCinemasView(localisation: LocalisationManager(), film: film)
+//                        } label: {
+//                            Text("Voir les salles")
+//                        }
                         Text("Voir les salles")
                             .foregroundStyle(.white)
                             .clipShape(Capsule())
                     }
-                }
+                }  //  MARK:  Fin HStack de la première partie haut
+                
+                
+    // MARK:  Deuxième partie Text
+                
                 
                 Text("SYNOPSIS")
                     .font(.title2)
                 
                 ZStack{
                     Text(film.synopsis)
-                        .frame(width: 320, height: 140)
+                        .frame(width: 300, height: 200)
                         .foregroundStyle(.white)
                         .clipShape(RoundedRectangle(cornerRadius: 5))
                 }
                 //     Text(film.description)
+                
+        // MARK: Troisième partie
+                
+                
                 Text("OÙ LE VOIR")
                     .font(.title2)
                 ZStack{
@@ -122,10 +178,13 @@ struct FilmDetailsView: View {
                 }
         }
         }
-        .ignoresSafeArea()
+     //    .ignoresSafeArea()
     }
 }
 
+//#Preview {
+//    FilmDetailsView()
+//}
 #Preview {
-    FilmDetailsView()
+    FilmDetailsView(film : Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false))
 }
