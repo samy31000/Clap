@@ -91,7 +91,7 @@ struct ProgramTheaterView: View {
                             if let seance = seanceDuFilm(film: film) {
                                 
                                 NavigationLink {
-                                    FilmDetailsView()
+                                    FilmDetailsView(film: film)
                                     
                                 } label: {
                                     FilmCinemaCardView(
