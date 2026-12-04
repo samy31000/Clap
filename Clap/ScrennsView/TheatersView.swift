@@ -52,9 +52,8 @@ struct TheatersView: View {
 
     var body: some View {
         
-        NavigationStack{
             ZStack{
-                Color("fondEcran")//<-assest
+                Color("fondEcran")
                     .ignoresSafeArea(.all)
                 
                 
@@ -168,9 +167,9 @@ struct TheatersView: View {
                         
                         ForEach(cinemasFiltres) { cinema in
                             NavigationLink {
-                                //mettre la nouvelle vue de la personnne qui s'en occupera juste en bas
+
+                                ProgramTheaterView(cinema: cinema)
                                 
-                                //cinemadetailsView()
                             } label: {
                                 CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow)
                             }
@@ -192,7 +191,6 @@ struct TheatersView: View {
             
             
             
-        }//fin navigationstack
         
         
 
@@ -206,5 +204,7 @@ struct TheatersView: View {
 
 
 #Preview {
-    TheatersView()
+    NavigationStack {
+        TheatersView()
+    }
 }

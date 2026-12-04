@@ -102,7 +102,7 @@ enum VersionFilm: String, Hashable {
 
 struct Seance: Identifiable, Hashable {
     let id = UUID()
-    let film: Film
+    let film: Film  
     let cinema: Cinema
     let debut: Date
     let version: VersionFilm
@@ -293,4 +293,9 @@ let seances: [Seance] = [
     Seance(film: maman, cinema: manutention, debut: date("2026-11-19T18:15"), version: .vost),
     Seance(film: maman, cinema: manutention, debut: date("2026-11-20T12:00"), version: .vost),
     Seance(film: maman, cinema: republique, debut: date("2026-12-06T15:40"), version: .vost),
+    Seance(film: moulin, cinema: manutention, debut: date("2026-12-04T16:00"), version: .vost),
+    Seance(film: marieClaire, cinema: manutention, debut: date("2026-12-04T18:30"), version: .vf),
+    Seance(film: soldat, cinema: manutention, debut: date("2026-12-05T14:00"), version: .vf),
+    Seance(film: toi, cinema: manutention, debut: date("2026-12-05T20:45"), version: .vost),
+    Seance(film: paper, cinema: manutention, debut: date("2026-12-06T17:15"), version: .vost),
 ]

@@ -17,7 +17,7 @@ struct CardProgramtheaterView: View {
         ZStack {
             RoundedRectangle(cornerRadius: 15)
                 .fill(Color.fondCase)
-                .frame(width: 400, height: 300)
+                .frame(height: 300)
 
             
             
@@ -126,9 +126,9 @@ struct CardProgramtheaterView: View {
                             .foregroundStyle(.fondTextItalique)
                         
                         HStack{
-                            Text("Plein tarif \(cinema.tarifPlein  ?? 0,specifier:"%.1f")€ -")
+                            Text("Plein tarif \(cinema.tarifPlein  ?? 0,specifier:"%.2f")€ -")
                                 .foregroundStyle(.white)
-                            Text("Reduit \(cinema.tarifReduit ?? 0,specifier:"%.1f")€")
+                            Text("Reduit \(cinema.tarifReduit ?? 0,specifier:"%.2f")€")
                                 .foregroundStyle(.white)
                         }//finn hsatck
                     }//inVstack

@@ -23,7 +23,10 @@ struct ContentView: View {
 
 
             Tab("Cinémas", systemImage: "popcorn",value: 1) {
-                TheatersView()
+                NavigationStack{
+                    TheatersView()
+                }
+
             }
 
 
