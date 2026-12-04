@@ -17,6 +17,8 @@ import SwiftUI
 
 struct TheatersView: View {
     
+    
+    
     // la distance choisie 10 km au départ
     @State private var distance = 10
 
@@ -29,7 +31,7 @@ struct TheatersView: View {
     //pour le keyboard
     @FocusState private var champActif: Bool
     
-      
+    
     //tableau de distance pour le picker
     let distances = [5, 10, 20, 50, 100]
     
@@ -172,7 +174,7 @@ struct TheatersView: View {
                                 ProgramTheaterView(cinema: cinema)
                                 
                             } label: {
-                                CarteCinemaUIView(cinema: cinema, film: braves, carte: Color.fondRS, or: Color.yellow)
+                                CarteCinemaUIView(cinema: cinema,carte: Color.fondRS, or: Color.yellow)
                             }
 
                             

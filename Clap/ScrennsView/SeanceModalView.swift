@@ -9,22 +9,39 @@ import SwiftUI
 
 struct SeanceModalView: View {
     let cinema : Cinema
-    let film : Film
     
-    //finir le filtre
-//    func seanceFilm :[Seance]{
-//        seances.filter
-//        
-//    }
+
+    //je cherche dans le tableau toutes les seance de -> film et(&&) cinema
+    func seanceFilm() -> [Seance]{
+        seances.filter { seance in
+            seance.cinema.id == cinema.id
+
+        }
+        
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(film.titre)
-                .font(.title2.bold())
             Text(cinema.nom)
                 .foregroundStyle(.secondary)
+            
+            //forEach
+            
+            ForEach(seanceFilm()){ seance in
+                
+                HStack{
+                    Text(seance.horaire)
+                    Text(seance.debut.formatted(date: .abbreviated, time: .omitted))
+                    VStack{
+                        
+                        Text(seance.version.rawValue)
+                    }
 
-                        //mettre un ForEach pour iterer sur les seances d'un cinema
+                    
+                }//fin
+            }//finforach
+
+
             
             
         }
@@ -33,5 +50,5 @@ struct SeanceModalView: View {
 }
 
 #Preview {
-    SeanceModalView(cinema: cratere, film: braves)
+    SeanceModalView(cinema: cratere)
 }

@@ -9,7 +9,6 @@ import SwiftUI
 
 struct CarteCinemaUIView: View {
     let cinema: Cinema
-    let film : Film
     let carte: Color
     let or: Color
     
@@ -93,7 +92,7 @@ struct CarteCinemaUIView: View {
                     }//finhstack
                 }//finlabel
                 .sheet(isPresented: $laModal){
-                    SeanceModalView(cinema: cinema, film: film)
+                    SeanceModalView(cinema: cinema)
                 }
                 
             }//fin hstack
@@ -109,5 +108,5 @@ struct CarteCinemaUIView: View {
 }
 
 #Preview {
-    CarteCinemaUIView(cinema: manutention, film: braves, carte: Color.fondRS, or: Color.yellow)
+    CarteCinemaUIView(cinema: manutention, carte: Color.fondRS, or: Color.yellow)
 }
