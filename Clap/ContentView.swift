@@ -19,22 +19,15 @@ struct ContentView: View {
             Tab("Films", systemImage: "film",value: 0) {
                 PageFilmsView()
             }
-            
-
-
             Tab("Cinémas", systemImage: "popcorn",value: 1) {
                 NavigationStack{
                     TheatersView()
                 }
 
             }
-
-
             Tab("Profil", systemImage: "lock", value: 2) {
                 EspaceProfilView()
             }
-            
-            
         }//fin tabview
     }
 }

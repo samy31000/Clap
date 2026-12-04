@@ -11,6 +11,8 @@ struct ProgramTheaterView: View {
     //recoit cinema
     let cinema : Cinema
 
+    //pour le coeur button
+    @State private var ischecking = false
     
     let colonnes = [
         GridItem(.flexible()),
@@ -67,7 +69,15 @@ struct ProgramTheaterView: View {
                         Text("À L'AFFICHE CETTE SEMAINE")
                             .foregroundStyle(Color.fondTextItalique)
                         
+                        
+                        
                         Spacer()
+                        //faire la conversion car dans data c'est un string?
+                        if let web = cinema.siteWeb, let url = URL(string: web ){
+                            
+                            Link("Continuer sur le site",destination: url)
+                                .foregroundStyle(Color.fondAffiche)
+                        }
                         
                         
                         
@@ -103,7 +113,30 @@ struct ProgramTheaterView: View {
             }//fin scrollview
             
             
-        }
+        }//fin zstack
+        .toolbar(){
+            ToolbarItem{
+                //MARK: -1ER BUTTON
+                Button {
+                    ischecking.toggle()
+                } label: {
+                    //comme if else mais en ternaire
+                    Image(systemName: ischecking ?  "heart.fill" : "heart")
+                }
+            }//fin de item1
+            //MARK: -2ER BUTTON
+            ToolbarItem{
+                Button {
+                    //
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }//fin de item1
+        }//fin toolbar
+        
+        
+        
+        
     }//fin body
 }//fin strcut
 

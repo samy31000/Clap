@@ -9,9 +9,13 @@ import SwiftUI
 
 struct CarteCinemaUIView: View {
     let cinema: Cinema
+    let film : Film
     let carte: Color
     let or: Color
     
+    //pourlamodal
+    @State private var laModal = false
+
    
 
 
@@ -74,7 +78,9 @@ struct CarteCinemaUIView: View {
                 Spacer()
                 
                 Button {
-                    //a mettre une action
+
+                    laModal = true
+
                 } label: {
                     HStack{
                         Text("Voir →")
@@ -85,7 +91,11 @@ struct CarteCinemaUIView: View {
                             .background(Color.yellow)
                             .cornerRadius(20)
                     }//finhstack
+                }//finlabel
+                .sheet(isPresented: $laModal){
+                    SeanceModalView(cinema: cinema, film: film)
                 }
+                
             }//fin hstack
             
             
@@ -99,5 +109,5 @@ struct CarteCinemaUIView: View {
 }
 
 #Preview {
-    CarteCinemaUIView(cinema: manutention, carte: Color.fondRS, or: Color.yellow)
+    CarteCinemaUIView(cinema: manutention, film: braves, carte: Color.fondRS, or: Color.yellow)
 }

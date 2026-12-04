@@ -10,6 +10,7 @@ import SwiftUI
 struct CardProgramtheaterView: View {
     let cinema : Cinema
     
+
     
     var body: some View {
         
@@ -18,9 +19,6 @@ struct CardProgramtheaterView: View {
             RoundedRectangle(cornerRadius: 15)
                 .fill(Color.fondCase)
                 .frame(height: 300)
-
-            
-            
             
             VStack{
                 

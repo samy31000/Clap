@@ -69,7 +69,7 @@ struct Film: Identifiable, Hashable {
     let genre: String
     let duree: Int
     let synopsis: String
-    let affiche: String            // lien URL (sinon mettre les imgs si on change)
+    let affiche: String // lien URL (AsyncImage(url: URL(string: film.affiche)) faut convertir string en url pour avoir accès à l'image 
     var dateSortie: Date? = nil
     let realisateur: String
     var bandeAnnonce: String? = nil
@@ -271,13 +271,11 @@ let cinemas: [Cinema] = [
     semaphore, cratere, abc, diagonal, utopiaMontpellier
 ]
 
-// MARK: - Séances (20)
+
+// MARK: - Séances(55)
 let seances: [Seance] = [
+    // Manutention
     Seance(film: braves, cinema: manutention, debut: date("2026-11-19T11:45"), version: .vost),
-    Seance(film: braves, cinema: tournefeuille, debut: date("2026-11-19T13:30"), version: .vf),
-    Seance(film: braves, cinema: borderouge, debut: date("2026-11-19T14:40"), version: .vf),
-    Seance(film: braves, cinema: republique, debut: date("2026-11-20T14:50"), version: .vost),
-    Seance(film: femme, cinema: republique, debut: date("2026-11-19T17:00"), version: .vost),
     Seance(film: femme, cinema: manutention, debut: date("2026-11-20T12:00"), version: .vost),
     Seance(film: femme, cinema: manutention, debut: date("2026-11-21T12:00"), version: .vost),
     Seance(film: femme, cinema: manutention, debut: date("2026-11-23T14:10"), version: .vost),
@@ -286,16 +284,66 @@ let seances: [Seance] = [
     Seance(film: gabin, cinema: manutention, debut: date("2026-11-21T16:20"), version: .vost),
     Seance(film: gabin, cinema: manutention, debut: date("2026-11-22T14:15"), version: .vost),
     Seance(film: gradiva, cinema: manutention, debut: date("2026-11-20T18:00"), version: .vost),
-    Seance(film: gradiva, cinema: republique, debut: date("2026-11-23T16:30"), version: .vost),
     Seance(film: gradiva, cinema: manutention, debut: date("2026-11-24T19:20"), version: .vost),
-    Seance(film: gradiva, cinema: republique, debut: date("2026-11-28T12:15"), version: .vost),
     Seance(film: maman, cinema: manutention, debut: date("2026-11-19T13:50"), version: .vost),
     Seance(film: maman, cinema: manutention, debut: date("2026-11-19T18:15"), version: .vost),
     Seance(film: maman, cinema: manutention, debut: date("2026-11-20T12:00"), version: .vost),
-    Seance(film: maman, cinema: republique, debut: date("2026-12-06T15:40"), version: .vost),
     Seance(film: moulin, cinema: manutention, debut: date("2026-12-04T16:00"), version: .vost),
     Seance(film: marieClaire, cinema: manutention, debut: date("2026-12-04T18:30"), version: .vf),
     Seance(film: soldat, cinema: manutention, debut: date("2026-12-05T14:00"), version: .vf),
     Seance(film: toi, cinema: manutention, debut: date("2026-12-05T20:45"), version: .vost),
     Seance(film: paper, cinema: manutention, debut: date("2026-12-06T17:15"), version: .vost),
+
+    // République
+    Seance(film: braves, cinema: republique, debut: date("2026-11-20T14:50"), version: .vost),
+    Seance(film: femme, cinema: republique, debut: date("2026-11-19T17:00"), version: .vost),
+    Seance(film: gradiva, cinema: republique, debut: date("2026-11-23T16:30"), version: .vost),
+    Seance(film: gradiva, cinema: republique, debut: date("2026-11-28T12:15"), version: .vost),
+    Seance(film: maman, cinema: republique, debut: date("2026-12-06T15:40"), version: .vost),
+
+    // Sémaphore
+    Seance(film: gabin, cinema: semaphore, debut: date("2026-12-04T18:30"), version: .vf),
+    Seance(film: braves, cinema: semaphore, debut: date("2026-12-04T18:30"), version: .vost),
+    Seance(film: gradiva, cinema: semaphore, debut: date("2026-12-04T18:30"), version: .vost),
+    Seance(film: soldat, cinema: semaphore, debut: date("2026-12-04T20:45"), version: .vost),
+    Seance(film: toi, cinema: semaphore, debut: date("2026-12-04T20:45"), version: .vost),
+    Seance(film: maman, cinema: semaphore, debut: date("2026-12-04T21:00"), version: .vf),
+
+    // Tournefeuille
+    Seance(film: braves, cinema: tournefeuille, debut: date("2026-11-19T13:30"), version: .vf),
+    Seance(film: gabin, cinema: tournefeuille, debut: date("2026-12-04T18:00"), version: .vf),
+    Seance(film: gradiva, cinema: tournefeuille, debut: date("2026-12-04T20:30"), version: .vost),
+    Seance(film: moulin, cinema: tournefeuille, debut: date("2026-12-05T17:00"), version: .vf),
+    Seance(film: femme, cinema: tournefeuille, debut: date("2026-12-05T20:00"), version: .vf),
+
+    // Borderouge
+    Seance(film: braves, cinema: borderouge, debut: date("2026-11-19T14:40"), version: .vf),
+    Seance(film: maman, cinema: borderouge, debut: date("2026-12-04T19:00"), version: .vf),
+    Seance(film: soldat, cinema: borderouge, debut: date("2026-12-04T21:00"), version: .vf),
+    Seance(film: toi, cinema: borderouge, debut: date("2026-12-05T16:30"), version: .vost),
+    Seance(film: paper, cinema: borderouge, debut: date("2026-12-05T20:45"), version: .vost),
+
+    // Cratère
+    Seance(film: moulin, cinema: cratere, debut: date("2026-12-04T18:15"), version: .vost),
+    Seance(film: marieClaire, cinema: cratere, debut: date("2026-12-04T20:30"), version: .vf),
+    Seance(film: paper, cinema: cratere, debut: date("2026-12-05T19:00"), version: .vost),
+    Seance(film: gabin, cinema: cratere, debut: date("2026-12-05T21:00"), version: .vf),
+
+    // ABC
+    Seance(film: femme, cinema: abc, debut: date("2026-12-04T17:45"), version: .vost),
+    Seance(film: toi, cinema: abc, debut: date("2026-12-04T20:15"), version: .vost),
+    Seance(film: soldat, cinema: abc, debut: date("2026-12-05T18:30"), version: .vf),
+    Seance(film: braves, cinema: abc, debut: date("2026-12-05T21:00"), version: .vost),
+
+    // Diagonal
+    Seance(film: gradiva, cinema: diagonal, debut: date("2026-12-04T16:45"), version: .vost),
+    Seance(film: maman, cinema: diagonal, debut: date("2026-12-04T19:30"), version: .vf),
+    Seance(film: marieClaire, cinema: diagonal, debut: date("2026-12-05T18:00"), version: .vf),
+    Seance(film: paper, cinema: diagonal, debut: date("2026-12-05T20:45"), version: .vost),
+
+    // Utopia Montpellier
+    Seance(film: gabin, cinema: utopiaMontpellier, debut: date("2026-12-04T17:30"), version: .vost),
+    Seance(film: braves, cinema: utopiaMontpellier, debut: date("2026-12-04T20:00"), version: .vf),
+    Seance(film: toi, cinema: utopiaMontpellier, debut: date("2026-12-05T18:45"), version: .vost),
+    Seance(film: moulin, cinema: utopiaMontpellier, debut: date("2026-12-05T21:00"), version: .vf),
 ]
