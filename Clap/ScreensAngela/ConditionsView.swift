@@ -109,6 +109,19 @@ struct ConditionsView: View {
                 "J’ai pris connaissance de la politique de confidentialité.",
                 isOn: $viewModel.lectureConfidentialite
             )
+            Button {
+
+                        print("Acceptation des CGU validée")
+
+                    } label: {
+
+                        Text("Valider")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(CinemaButtonStyle())
+                    .disabled(!viewModel.peutValider)
+                    .opacity(viewModel.peutValider ? 1 : 0.5)
+            
         }
         .font(.footnote)
         .foregroundStyle(.white)
