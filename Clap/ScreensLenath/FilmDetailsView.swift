@@ -117,11 +117,11 @@ struct FilmDetailsView: View {
                         .padding(.horizontal, 16)
                         
          // Voir les salles, à revoir avec Samy pour NavigationLink
-//                        NavigationLink {
-//                            PageCinemasView(localisation: LocalisationManager(), film: film)
-//                        } label: {
-//                            Text("Voir les salles")
-//                        }
+                        NavigationLink {
+                            PageCinemasView(localisation: LocalisationManager(), film: film)
+                        } label: {
+                            Text("Voir les salles")
+                        }
                         Text("Voir les salles")
                             .foregroundStyle(.white)
                             .clipShape(Capsule())

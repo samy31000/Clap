@@ -26,7 +26,7 @@ struct PageFilmsView: View {
     @State private var carteOuverte = false
 
     var body: some View {
-        // NavigationStack {
+         NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: .espace6) {
                 Image(.logo)
@@ -70,10 +70,10 @@ struct PageFilmsView: View {
                 closeMap: { carteOuverte = false }
             )
         }
-        // .navigationDestination(for: Film.self) { film in
-        //     FilmDetailsView(film: film)
-        // }
-        // }
+         .navigationDestination(for: Film.self) { film in
+             FilmDetailsView(film: film)
+         }
+         }
     }
 
     // Titre de la page + boutons de thème et de recherche
@@ -151,13 +151,13 @@ struct PageFilmsView: View {
                     localisation: localisation
                 )
             ) { film in
-                // NavigationLink(value: film) {
+                 NavigationLink(value: film) {
                 FilmCardView(
                     film: film,
                     sallesTexte: viewModel.sallesTexte(pour: film)
                 )
-                // }
-                // .buttonStyle(.plain)
+                 }
+                 .buttonStyle(.plain)
             }
         }
     }
