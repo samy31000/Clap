@@ -8,11 +8,91 @@
 import SwiftUI
 
 struct CinemaCardView: View {
+    let cinema: Cinema
+    let distanceKm: Double
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack(alignment: .leading, spacing: .espace2) {
+            HStack(alignment: .top, spacing: .espace2) {
+                imageCinema
+
+                VStack(alignment: .leading, spacing: .espace1) {
+                    Text("CINÉMA")
+                        .font(.etiquette)
+                        .foregroundStyle(.white.opacity(0.65))
+
+                    Text(cinema.nom)
+                        .font(.corpsFort)
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+
+                    Label(cinema.adresse, systemImage: "mappin.and.ellipse")
+                        .font(.sousTitreItalique)
+                        .foregroundStyle(.white.opacity(0.75))
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: .espace2)
+
+                Text(String(format: "%.1f km", distanceKm).replacingOccurrences(of: ".", with: ","))
+                    .font(.sousTitreItalique)
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+
+            Divider()
+                .overlay(.white.opacity(0.15))
+
+            HStack {
+                Text("Séances aujourd'hui")
+                    .font(.sousTitreItalique)
+                    .foregroundStyle(.white.opacity(0.75))
+
+                Spacer()
+
+                if let urlString = cinema.siteWeb, let url = URL(string: urlString) {
+                    Link(destination: url) {
+                        HStack(spacing: .espace2) {
+                            Text("Voir")
+                                .font(.subheadline.bold())
+                            Image(systemName: "arrow.right")
+                                .font(.caption.bold())
+                        }
+                        .foregroundStyle(Color(.fondText))
+                        .padding(.horizontal, .espace4)
+                        .padding(.vertical, .espace2)
+                        .background(.yellow)
+                        .clipShape(Capsule())
+                    }
+                }
+            }
+        }
+        .padding(.espace4)
+        .background(Color.fondRS.opacity(0.45))
+        .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+    }
+
+    private var imageCinema: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: .rayonS)
+                .fill(Color(.fondEcran).opacity(0.65))
+
+            if !cinema.image.isEmpty, UIImage(named: cinema.image) != nil {
+                Image(cinema.image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "film")
+                    .font(.title3)
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+        }
+        .frame(width: 64, height: 64)
+        .clipShape(RoundedRectangle(cornerRadius: .rayonS))
     }
 }
 
 #Preview {
-    CinemaCardView()
+    CinemaCardView(cinema: cinemas[0], distanceKm: 0.8)
+        .padding()
+        .background(Color(.fondEcran))
 }

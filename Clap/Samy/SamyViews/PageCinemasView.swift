@@ -1,7 +1,6 @@
 import SwiftUI
-import MapKit
 
-// Page "Cinémas à proximité" : aperçu carte, recherche, filtre position/km et liste des cinémas
+// Page des cinémas : carte, filtres et liste des salles
 struct PageCinemasView: View {
     var localisation: LocalisationManager
     var film: Film? = nil
@@ -15,30 +14,22 @@ struct PageCinemasView: View {
     @State private var filtreActif = false
     @State private var distanceMax = 10
 
-    // Cinémas liés au film sélectionné (ou tous si aucun film n'est passé), filtrés et triés par distance
+    // Cinémas filtrés (par film, recherche et distance) puis triés du plus proche au plus loin
     private var cinemasTries: [Cinema] {
-        let rechercheVide = searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let texte = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        let cinemasDeBase: [Cinema]
-        if let film {
-            let idsCinemasDuFilm = Set(
-                toutesLesSeances
-                    .filter { $0.film == film }
-                    .map(\.cinema.id)
-            )
-            cinemasDeBase = listeCinemas.filter { idsCinemasDuFilm.contains($0.id) }
-        } else {
-            cinemasDeBase = listeCinemas
+        let idsFilm = film.map { f in
+            Set(toutesLesSeances.filter { $0.film == f }.map(\.cinema.id))
         }
 
-        return cinemasDeBase
+        return listeCinemas
             .filter { cinema in
-                let rechercheOK = rechercheVide
-                    || cinema.nom.localizedCaseInsensitiveContains(searchText)
-                    || cinema.ville.localizedCaseInsensitiveContains(searchText)
-
+                let filmOK = idsFilm?.contains(cinema.id) ?? true
+                let rechercheOK = texte.isEmpty
+                    || cinema.nom.localizedCaseInsensitiveContains(texte)
+                    || cinema.ville.localizedCaseInsensitiveContains(texte)
                 let distanceOK = !filtreActif || localisation.distanceKm(vers: cinema) <= Double(distanceMax)
-                return rechercheOK && distanceOK
+                return filmOK && rechercheOK && distanceOK
             }
             .sorted { localisation.distanceKm(vers: $0) < localisation.distanceKm(vers: $1) }
     }
@@ -48,12 +39,12 @@ struct PageCinemasView: View {
             VStack(alignment: .leading, spacing: .espace6) {
                 enteteLogo
 
+                // Barre de recherche affichée uniquement quand on clique sur la loupe
                 if rechercheVisible {
                     BarreRechercheView(searchText: $searchText, placeholder: "Rechercher un cinéma")
                 }
 
                 titreSection
-
                 apercuCarte
 
                 FiltrePositionView(
@@ -66,15 +57,26 @@ struct PageCinemasView: View {
                     }
                 )
 
-                enTeteListe
+                Text("CINÉMAS À PROXIMITÉ")
+                    .font(.etiquette)
+                    .foregroundStyle(.white.opacity(0.75))
 
-                listeCartesCinemas
+                // Liste des cartes cinéma
+                VStack(spacing: .espace4) {
+                    ForEach(cinemasTries) { cinema in
+                        CinemaCardView(
+                            cinema: cinema,
+                            distanceKm: localisation.distanceKm(vers: cinema)
+                        )
+                    }
+                }
             }
             .foregroundStyle(.white)
             .padding(.horizontal, .espace4)
             .padding(.bottom, .espace6)
         }
         .background(Color(.fondEcran).ignoresSafeArea())
+        // Ouverture de la carte en grand
         .sheet(isPresented: $cartePleinEcran) {
             CarteCinemasView(
                 localisation: localisation,
@@ -88,7 +90,7 @@ struct PageCinemasView: View {
         }
     }
 
-    // Logo Clap + bouton loupe
+    // Logo et bouton loupe
     private var enteteLogo: some View {
         HStack {
             Image(.logo)
@@ -102,9 +104,7 @@ struct PageCinemasView: View {
 
             Button {
                 rechercheVisible.toggle()
-                if !rechercheVisible {
-                    searchText = ""
-                }
+                if !rechercheVisible { searchText = "" }
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.title3)
@@ -113,7 +113,7 @@ struct PageCinemasView: View {
         }
     }
 
-    // Titre principal et sous-titre (précise le film si on vient de sa page)
+    // Titre et rappel du film si filtré
     private var titreSection: some View {
         VStack(alignment: .leading, spacing: .espace1) {
             Text("Cinémas à proximité")
@@ -125,7 +125,7 @@ struct PageCinemasView: View {
         }
     }
 
-    // Encadré carte avec les cinémas filtrés et bouton plein écran
+    // Aperçu carte avec bouton agrandir
     private var apercuCarte: some View {
         ZStack(alignment: .topTrailing) {
             CarteCinemasView(
@@ -154,105 +154,6 @@ struct PageCinemasView: View {
             .padding(.espace2)
             .accessibilityLabel("Agrandir la carte")
         }
-    }
-
-    // Ligne "CINÉMAS À PROXIMITÉ"
-    private var enTeteListe: some View {
-        Text("CINÉMAS À PROXIMITÉ")
-            .font(.etiquette)
-            .foregroundStyle(.white.opacity(0.75))
-    }
-
-    // Liste verticale des cartes cinéma
-    private var listeCartesCinemas: some View {
-        VStack(spacing: .espace4) {
-            ForEach(cinemasTries) { cinema in
-                carteCinema(cinema)
-            }
-        }
-    }
-
-    // Carte d'un cinéma : image, nom, adresse, distance et bouton "Voir →"
-    private func carteCinema(_ cinema: Cinema) -> some View {
-        let km = localisation.distanceKm(vers: cinema)
-
-        return VStack(alignment: .leading, spacing: .espace2) {
-            HStack(alignment: .top, spacing: .espace2) {
-                imageCinema(cinema)
-
-                VStack(alignment: .leading, spacing: .espace1) {
-                    Text("CINÉMA")
-                        .font(.etiquette)
-                        .foregroundStyle(.white.opacity(0.65))
-
-                    Text(cinema.nom)
-                        .font(.corpsFort)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-
-                    Label(cinema.adresse, systemImage: "mappin.and.ellipse")
-                        .font(.sousTitreItalique)
-                        .foregroundStyle(.white.opacity(0.75))
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                Text(String(format: "%.1f km", km).replacingOccurrences(of: ".", with: ","))
-                    .font(.sousTitreItalique)
-                    .foregroundStyle(.white.opacity(0.8))
-            }
-
-            Divider()
-                .overlay(.white.opacity(0.15))
-
-            HStack {
-                Text("Séances aujourd'hui")
-                    .font(.sousTitreItalique)
-                    .foregroundStyle(.white.opacity(0.75))
-
-                Spacer()
-
-                if let urlString = cinema.siteWeb, let url = URL(string: urlString) {
-                    Link(destination: url) {
-                        HStack(spacing: .espace2) {
-                            Text("Voir")
-                                .font(.subheadline.bold())
-                            Image(systemName: "arrow.right")
-                                .font(.caption.bold())
-                        }
-                        .foregroundStyle(Color(.fondText))
-                        .padding(.horizontal, .espace4)
-                        .padding(.vertical, .espace2)
-                        .background(.yellow)
-                        .clipShape(Capsule())
-                    }
-                }
-            }
-        }
-        .padding(.espace4)
-        .background(Color.fondRS.opacity(0.45))
-        .clipShape(RoundedRectangle(cornerRadius: .rayonM))
-    }
-
-    // Image du cinéma depuis l'Asset Catalog avec repli icône si absente
-    private func imageCinema(_ cinema: Cinema) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: .rayonS)
-                .fill(Color(.fondEcran).opacity(0.65))
-
-            if UIImage(named: cinema.image) != nil {
-                Image(cinema.image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Image(systemName: "film")
-                    .font(.title3)
-                    .foregroundStyle(.white.opacity(0.85))
-            }
-        }
-        .frame(width: 56, height: 56)
-        .clipShape(RoundedRectangle(cornerRadius: .rayonS))
     }
 }
 
