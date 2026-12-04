@@ -1,13 +1,11 @@
 import SwiftUI
 
+// Carte d'un film dans la grille : affiche, badge coup de cœur, infos et salles
 struct FilmCardView: View {
     let film: Film
     let sallesTexte: String?
 
     var body: some View {
-        
-        // Agencement
-        
         VStack(alignment: .leading, spacing: .espace2) {
             affiche
 
@@ -31,9 +29,7 @@ struct FilmCardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    
-    // Affiche
-    
+    // Affiche du film avec loader pendant le chargement et badge "Coup de cœur"
     private var affiche: some View {
         Color.clear
             .frame(maxWidth: .infinity)
@@ -41,9 +37,12 @@ struct FilmCardView: View {
             .overlay {
                 AsyncImage(url: URL(string: film.affiche)) { phase in
                     if let image = phase.image {
-                        image.resizable().scaledToFill()
+                        image
+                            .resizable()
+                            .scaledToFill()
                     } else {
-                        Color(.fondAffiche).overlay { ProgressView() }
+                        Color(.fondAffiche)
+                            .overlay { ProgressView() }
                     }
                 }
             }
@@ -75,5 +74,7 @@ struct FilmCardView: View {
         ),
         sallesTexte: "2 salles près de vous"
     )
-    .frame(width: 180).padding().background(Color(.fondEcran))
+    .frame(width: 180)
+    .padding()
+    .background(Color(.fondEcran))
 }
