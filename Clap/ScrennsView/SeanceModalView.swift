@@ -21,31 +21,63 @@ struct SeanceModalView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(cinema.nom)
-                .foregroundStyle(.secondary)
-            
-            //forEach
-            
-            ForEach(seanceFilm()){ seance in
+        
+        ZStack{
+
+            Color.fondEcran
+                .ignoresSafeArea(.all)
+            VStack(spacing: 16) {
+                Text(cinema.nom)
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.fondTextItalique)
+                    .padding()
+
+
                 
-                HStack{
-                    Text(seance.horaire)
-                    Text(seance.debut.formatted(date: .abbreviated, time: .omitted))
-                    VStack{
+                //forEach
+                ScrollView{
+                    VStack(spacing:16){
+                        ForEach(seanceFilm()){ seance in
+                            HStack{
+                                
+                                Text(
+                                    seance.debut
+                                        .formatted(
+                                            date: .abbreviated,
+                                            time: .omitted
+                                        )
+                                )
+                                .foregroundStyle(Color.fondTextItalique)
+                                
+                                Text(seance.horaire)
+                                    .foregroundStyle(Color.white)
+                                
+                                VStack{
+                                    Text(seance.version.rawValue)
+                                        .foregroundStyle(Color.fondTextItalique)
+                                }
+                                
+                                
+                                
+                            }//fin hstack
+                            Rectangle()
+                                .frame(width: 150, height: 1)
+                                .foregroundStyle(Color.fondRubrique)
+                            
+                            
+                            
+                            
+                        }//finvstack
                         
-                        Text(seance.version.rawValue)
-                    }
-
+                        
+                    }//Fin scrollView
                     
-                }//fin
-            }//finforach
-
-
-            
-            
-        }
-        .padding()
+                }//finforach
+            }
+            .padding()
+        }//fin zstack
+        
+        
     }
 }
 

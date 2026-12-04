@@ -94,6 +94,7 @@ struct CarteCinemaUIView: View {
                 .sheet(isPresented: $laModal){
                     SeanceModalView(cinema: cinema)
                 }
+                .presentationDetents([.medium])
                 
             }//fin hstack
             
