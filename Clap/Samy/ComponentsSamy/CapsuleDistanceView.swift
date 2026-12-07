@@ -20,6 +20,7 @@ struct CapsuleDistanceView: View {
                     distance = km
                 } label: {
                     if distance == km {
+                        // Symbole validé pour le km déjà selectionné
                         Label("\(km) km", systemImage: "checkmark")
                     } else {
                         Text("\(km) km")

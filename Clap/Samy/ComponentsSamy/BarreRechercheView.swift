@@ -1,3 +1,10 @@
+//
+//  CapsuleDistanceView.swift
+//  Clap
+//
+//  Created by Apprenant 100 on 04/12/2026.
+//
+
 import SwiftUI
 
 // Champ de recherche avec loupe et bouton pour effacer le texte
