@@ -4,18 +4,33 @@
 //
 //  Created by Angela TEOTONIO on 03/12/2026.
 //
-
 import SwiftUI
 import SwiftData
 
 struct EspaceProfilView: View {
-    
-    @State private var session: SessionViewModel?
-    
+
+    // MARK: - Gestion de la session
+
+    @State private var session: SessionViewModel
+
+    // MARK: - Initialisation
+
+    init(profilConnected: Profil? = nil) {
+
+        _session = State(
+            initialValue: SessionViewModel(
+                profilConnected: profilConnected
+            )
+        )
+    }
+
+    // MARK: - Vue principale
+
     var body: some View {
+
         NavigationStack {
-            
-            if let profil = session?.profilConnected {
+
+            if let profil = session.profilConnected {
 
                 ProfilView(
                     profilConnected: profil
@@ -25,17 +40,16 @@ struct EspaceProfilView: View {
 
                 ConnexionView()
             }
-        }  //fin navigation Stack
-    }  //fin body
-} // fin View
+        }
+        .environment(session)
+    }
+}
 
-//#Preview {
-//    EspaceProfilView()
-//}
+// MARK: - Previews
+
 #Preview("Mode visiteur") {
 
     EspaceProfilView()
-        .environment(SessionViewModel())
         .modelContainer(
             for: Profil.self,
             inMemory: true
@@ -44,17 +58,19 @@ struct EspaceProfilView: View {
 
 #Preview("Profil connecté") {
 
-    let session = SessionViewModel()
+    let profil = Profil(
+        nom: "AVATAR",
+        prenom: "Avatar",
+        email: "afpaangela@gmail.com",
+        role: .utilisateur,
+        ville: "Nîmes"
+    )
 
-    let profil = Profil(nom: "TEOTONIO", prenom: "Angela", email: "afpaangela@gmail.com", role: .utilisateur, ville: "Nîmes")
-    
-
-    session.ouvrirSession(profil: profil)
-
-    return EspaceProfilView()
-        .environment(session)
-        .modelContainer(
-            for: Profil.self,
-            inMemory: true
-        )
+    EspaceProfilView(
+        profilConnected: profil
+    )
+    .modelContainer(
+        for: Profil.self,
+        inMemory: true
+    )
 }

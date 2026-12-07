@@ -53,7 +53,16 @@ class ProfilRepository {
 
         modelContext.insert(profil)
 
-        try modelContext.save()
+        do {
+
+            try modelContext.save()
+
+        } catch {
+
+            modelContext.delete(profil)
+
+            throw error
+        }
     }
 
     // MARK: - Suppression

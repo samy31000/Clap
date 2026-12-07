@@ -39,6 +39,7 @@ class ConnexionViewModel {
     }
 
     // MARK: - Recherche du profil
+    // MARK: - Authentification locale
 
     func rechercherProfil(
         repository: ProfilRepository
@@ -48,22 +49,57 @@ class ConnexionViewModel {
             return nil
         }
 
+        let emailNormalise = pEmail
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+
         do {
 
+            // 1. Recherche du profil dans SwiftData
+
             guard let profil = try repository.rechercherProfil(
-                email: pEmail
-            ) else {
+                email: emailNormalise
+            ),
+            profil.fournisseur == "local" else {
 
                 messageErreur = "Identifiants incorrects."
-
                 return nil
             }
+
+            // 2. Récupération des données du Keychain
+
+            guard let donneesAuthentification = try KeychainService
+                .lire(email: emailNormalise) else {
+
+                messageErreur = "Identifiants incorrects."
+                return nil
+            }
+
+            // 3. Vérification cryptographique du mot de passe
+
+            let motDePasseCorrect = try PasswordService
+                .verifierMotDePasse(
+                    pPWD,
+                    donnees: donneesAuthentification
+                )
+
+            guard motDePasseCorrect else {
+
+                messageErreur = "Identifiants incorrects."
+                return nil
+            }
+
+            // 4. Réinitialisation du mot de passe
+
+            pPWD = ""
+
+            // 5. Retour du profil authentifié
 
             return profil
 
         } catch {
 
-            messageErreur = "Erreur d'accès aux données."
+            messageErreur = "Impossible de procéder à la connexion."
 
             return nil
         }
