@@ -19,14 +19,14 @@ struct PageFilmsView: View {
     @State private var searchText = ""
     @State private var rechercheVisible = false
     @State private var themeSelectionne = "Tous"
-    @State private var autourDeMaPosition = false
-    @State private var distance = 10
     @State private var ville = ""
-    @State private var localisation = LocalisationManager()
+    @Environment(LocalisationManager.self) private var localisation
     @State private var carteOuverte = false
 
     var body: some View {
-         NavigationStack {
+        @Bindable var localisation = localisation
+
+        NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: .espace6) {
                 Image(.logo)
@@ -43,9 +43,9 @@ struct PageFilmsView: View {
                 entete
 
                 FiltrePositionView(
-                    autourDeMaPosition: $autourDeMaPosition,
-                    distance: $distance,
-                    titre: autourDeMaPosition ? localisation.nomLieuActif : "Autour de ma position",
+                    autourDeMaPosition: $localisation.autourDeMaPosition,
+                    distance: $localisation.distance,
+                    titre: localisation.autourDeMaPosition ? localisation.nomLieuActif : "Autour de ma position",
                     onOuvrirCarte: {
                         localisation.demanderPositionActuelle()
                         carteOuverte = true
@@ -64,8 +64,8 @@ struct PageFilmsView: View {
                 localisation: localisation,
                 cinemas: cinemas,
                 ville: $ville,
-                autourDeMaPosition: $autourDeMaPosition,
-                distanceKm: distance,
+                autourDeMaPosition: $localisation.autourDeMaPosition,
+                distanceKm: localisation.distance,
                 afficheBarreRecherche: true,
                 closeMap: { carteOuverte = false }
             )
@@ -129,8 +129,8 @@ struct PageFilmsView: View {
                 viewModel.compteurTexte(
                     pour: searchText,
                     theme: themeSelectionne,
-                    autourDeMaPosition: autourDeMaPosition,
-                    distanceKm: distance,
+                    autourDeMaPosition: localisation.autourDeMaPosition,
+                    distanceKm: localisation.distance,
                     localisation: localisation
                 )
             )
@@ -146,8 +146,8 @@ struct PageFilmsView: View {
                 viewModel.filmsAffiches(
                     recherche: searchText,
                     theme: themeSelectionne,
-                    autourDeMaPosition: autourDeMaPosition,
-                    distanceKm: distance,
+                    autourDeMaPosition: localisation.autourDeMaPosition,
+                    distanceKm: localisation.distance,
                     localisation: localisation
                 )
             ) { film in
@@ -165,4 +165,5 @@ struct PageFilmsView: View {
 
 #Preview {
     PageFilmsView()
+        .environment(LocalisationManager())
 }

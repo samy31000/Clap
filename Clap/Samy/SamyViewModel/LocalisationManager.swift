@@ -12,6 +12,8 @@ final class LocalisationManager: NSObject, CLLocationManagerDelegate, MKLocalSea
     // Toulouse par défaut tant qu'on n'a pas d'autre position ou ville
     var positionActive = CLLocationCoordinate2D(latitude: 43.6047, longitude: 1.4442)
     var nomLieuActif = "Autour de ma position"
+    var autourDeMaPosition = false
+    var distance = 10
     var suggestionsVilles: [MKLocalSearchCompletion] = []
     var estEnCoursDeRecherche = false
 
@@ -71,6 +73,7 @@ final class LocalisationManager: NSObject, CLLocationManagerDelegate, MKLocalSea
             if let item = try? await MKLocalSearch(request: request).start().mapItems.first {
                 positionActive = item.location.coordinate
                 nomLieuActif = item.addressRepresentations?.cityName ?? item.name ?? recherche
+                autourDeMaPosition = true
             }
         }
     }
