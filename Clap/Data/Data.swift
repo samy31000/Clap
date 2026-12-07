@@ -207,13 +207,13 @@ let films: [Film] = [
 
 let manutention = Cinema(
     nom: "Utopia Avignon - Manutention", adresse: "4 Rue des Esc. Sainte-Anne", ville: "Avignon",
-    latitude: 43.951642, longitude: 4.809105, image: "cinemaManutention",
+    latitude: 43.951642, longitude: 4.809105, image: "cinemamanutention",
     note: 4.6, nombreAvis: 1509, tarifPlein: 7.5, tarifReduit: 5.0,
     siteWeb: "https://www.cinemas-utopia.org/avignon/")
 
 let republique = Cinema(
     nom: "Utopia Avignon - République", adresse: "5 Rue Figuière", ville: "Avignon",
-    latitude: 43.947189, longitude: 4.806829, image: "cinemaRepublique",
+    latitude: 43.947189, longitude: 4.806829, image: "cinemarepubique",
     note: 4.6, nombreAvis: 183, tarifPlein: 7.5, tarifReduit: 5.0,
     siteWeb: "https://www.cinemas-utopia.org/avignon/")
 
@@ -233,7 +233,7 @@ let borderouge = Cinema(
 
 let semaphore = Cinema(
     nom: "Le Sémaphore", adresse: "25, rue Porte-de-France", ville: "Nîmes",
-    latitude: 43.83473, longitude: 4.356651, image: "cinemaSemaphore",
+    latitude: 43.83473, longitude: 4.356651, image: "cinemasemaphore",
     note: 4.7, nombreAvis: 1362, tarifPlein: 8.0, tarifReduit: 5.5,
     siteWeb: "https://www.cinema-semaphore.fr")
 
