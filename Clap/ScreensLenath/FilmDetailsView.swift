@@ -144,7 +144,8 @@ struct FilmDetailsView: View {
                     
                     // Voir les salles, à revoir avec Samy pour NavigationLink
                     NavigationLink {
-                        PageCinemasView(localisation: LocalisationManager(), film: film)
+                        PageCinemasView(film: film)
+                            .environment(LocalisationManager())
                     } label: {
                         Text("Voir les salles")
                     }
