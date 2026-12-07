@@ -2,7 +2,7 @@ import SwiftUI
 
 // Page des cinémas : carte, filtres et liste des salles
 struct PageCinemasView: View {
-    var localisation: LocalisationManager
+    @Environment(LocalisationManager.self) private var localisation
     var film: Film? = nil
     var listeCinemas: [Cinema] = cinemas
     var toutesLesSeances: [Seance] = seances
@@ -11,13 +11,10 @@ struct PageCinemasView: View {
     @State private var rechercheVisible = false
     @State private var cartePleinEcran = false
     @State private var villeFiltre = ""
-    @State private var filtreActif = false
-    @State private var distanceMax = 10
 
-    // Cinémas filtrés (par film, recherche et distance) puis triés du plus proche au plus loin
+    // Cinémas filtrés puis triés du plus proche au plus loin
     private var cinemasTries: [Cinema] {
         let texte = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-
         let idsFilm = film.map { f in
             Set(toutesLesSeances.filter { $0.film == f }.map(\.cinema.id))
         }
@@ -25,16 +22,16 @@ struct PageCinemasView: View {
         return listeCinemas
             .filter { cinema in
                 let filmOK = idsFilm?.contains(cinema.id) ?? true
-                let rechercheOK = texte.isEmpty
-                    || cinema.nom.localizedCaseInsensitiveContains(texte)
-                    || cinema.ville.localizedCaseInsensitiveContains(texte)
-                let distanceOK = !filtreActif || localisation.distanceKm(vers: cinema) <= Double(distanceMax)
-                return filmOK && rechercheOK && distanceOK
+                return filmOK
+                    && correspondRecherche(cinema, texte: texte)
+                    && correspondDistance(cinema)
             }
             .sorted { localisation.distanceKm(vers: $0) < localisation.distanceKm(vers: $1) }
     }
 
     var body: some View {
+        @Bindable var loc = localisation
+
         ScrollView {
             VStack(alignment: .leading, spacing: .espace6) {
                 enteteLogo
@@ -45,14 +42,14 @@ struct PageCinemasView: View {
                 }
 
                 titreSection
-                apercuCarte
+                apercuCarte(loc)
 
                 FiltrePositionView(
-                    autourDeMaPosition: $filtreActif,
-                    distance: $distanceMax,
-                    titre: filtreActif ? localisation.nomLieuActif : "Autour de ma position",
+                    autourDeMaPosition: $loc.autourDeMaPosition,
+                    distance: $loc.distance,
+                    titre: loc.autourDeMaPosition ? loc.nomLieuActif : "Autour de ma position",
                     onOuvrirCarte: {
-                        localisation.demanderPositionActuelle()
+                        loc.demanderPositionActuelle()
                         cartePleinEcran = true
                     }
                 )
@@ -78,16 +75,33 @@ struct PageCinemasView: View {
         .background(Color(.fondEcran).ignoresSafeArea())
         // Ouverture de la carte en grand
         .sheet(isPresented: $cartePleinEcran) {
-            CarteCinemasView(
-                localisation: localisation,
-                cinemas: cinemasTries,
-                ville: $villeFiltre,
-                autourDeMaPosition: $filtreActif,
-                distanceKm: distanceMax,
-                afficheBarreRecherche: true,
-                closeMap: { cartePleinEcran = false }
-            )
+            vueCarte(loc, pleinEcran: true)
         }
+    }
+
+    private func correspondRecherche(_ cinema: Cinema, texte: String) -> Bool {
+        if texte.isEmpty { return true }
+        if cinema.nom.localizedCaseInsensitiveContains(texte) { return true }
+        return cinema.ville.localizedCaseInsensitiveContains(texte)
+    }
+
+    private func correspondDistance(_ cinema: Cinema) -> Bool {
+        if !localisation.autourDeMaPosition { return true }
+        return localisation.distanceKm(vers: cinema) <= Double(localisation.distance)
+    }
+
+    private func vueCarte(_ loc: LocalisationManager, pleinEcran: Bool) -> some View {
+        @Bindable var loc = loc
+
+        return CarteCinemasView(
+            localisation: loc,
+            cinemas: cinemasTries,
+            ville: $villeFiltre,
+            autourDeMaPosition: $loc.autourDeMaPosition,
+            distanceKm: loc.distance,
+            afficheBarreRecherche: pleinEcran,
+            closeMap: pleinEcran ? { cartePleinEcran = false } : nil
+        )
     }
 
     // Logo et bouton loupe
@@ -126,19 +140,12 @@ struct PageCinemasView: View {
     }
 
     // Aperçu carte avec bouton agrandir
-    private var apercuCarte: some View {
+    private func apercuCarte(_ loc: LocalisationManager) -> some View {
         ZStack(alignment: .topTrailing) {
-            CarteCinemasView(
-                localisation: localisation,
-                cinemas: cinemasTries,
-                ville: $villeFiltre,
-                autourDeMaPosition: $filtreActif,
-                distanceKm: distanceMax,
-                afficheBarreRecherche: false
-            )
-            .frame(height: 190)
-            .clipShape(RoundedRectangle(cornerRadius: .rayonM))
-            .allowsHitTesting(false)
+            vueCarte(loc, pleinEcran: false)
+                .frame(height: 190)
+                .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+                .allowsHitTesting(false)
 
             Button {
                 cartePleinEcran = true
@@ -158,5 +165,8 @@ struct PageCinemasView: View {
 }
 
 #Preview {
-    PageCinemasView(localisation: LocalisationManager(), film: braves)
+    NavigationStack {
+        PageCinemasView(film: braves)
+            .environment(LocalisationManager())
+    }
 }

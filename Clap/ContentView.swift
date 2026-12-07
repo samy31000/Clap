@@ -13,6 +13,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var context
 
     @State private var selection: Int = 0
+    @State private var localisation = LocalisationManager()
 
     var body: some View {
         TabView(selection: $selection) {
@@ -29,6 +30,7 @@ struct ContentView: View {
                 EspaceProfilView()
             }
         }//fin tabview
+        .environment(localisation)
     }
 }
 
