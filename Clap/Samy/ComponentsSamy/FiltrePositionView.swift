@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Bouton de lieu ("Autour de ma position" ou nom de ville) + sélecteur de distance en km
 struct FiltrePositionView: View {
     @Binding var autourDeMaPosition: Bool
     @Binding var distance: Int
@@ -10,6 +9,7 @@ struct FiltrePositionView: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            // Bouton lieu : s'active puis ouvre la carte
             Button {
                 autourDeMaPosition = true
                 onOuvrirCarte?()
@@ -17,25 +17,31 @@ struct FiltrePositionView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "mappin.circle.fill")
                         .foregroundStyle(autourDeMaPosition ? .yellow : .white.opacity(0.5))
-                    Text(titre)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
+                    Text(titre).foregroundStyle(.white).lineLimit(1)
                 }
                 .font(.subheadline.italic())
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background {
-                    Capsule()
-                        .fill(Color.fondRS.opacity(autourDeMaPosition ? 1 : 0.45))
-                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(Capsule().fill(Color.fondRS.opacity(autourDeMaPosition ? 1 : 0.45)))
             }
             .buttonStyle(.plain)
 
-            CapsuleDistanceView(
-                distance: $distance,
-                distances: distances,
-                autourDeMaPosition: autourDeMaPosition
-            )
+            // Capsule choix de rayon
+            CapsuleDistanceView(distance: $distance, distances: distances, autourDeMaPosition: autourDeMaPosition)
         }
     }
+}
+
+#Preview {
+    struct ApercuFiltrePosition: View {
+        @State private var autourDeMaPosition = true
+        @State private var distance = 10
+
+        var body: some View {
+            FiltrePositionView(autourDeMaPosition: $autourDeMaPosition, distance: $distance)
+                .padding()
+                .background(Color(.fondEcran))
+        }
+    }
+
+    return ApercuFiltrePosition()
 }

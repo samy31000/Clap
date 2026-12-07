@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Page des cinémas : carte, filtres et liste des salles
 struct PageCinemasView: View {
     @Environment(LocalisationManager.self) private var localisation
     var film: Film? = nil
@@ -12,20 +11,13 @@ struct PageCinemasView: View {
     @State private var cartePleinEcran = false
     @State private var villeFiltre = ""
 
-    // Cinémas filtrés puis triés du plus proche au plus loin
+    // Garde les cinémas valides (film, texte, distance) et les trie du plus proche au plus loin
     private var cinemasTries: [Cinema] {
         let texte = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let idsFilm = film.map { f in
-            Set(toutesLesSeances.filter { $0.film == f }.map(\.cinema.id))
-        }
+        let idsFilm = film.map { f in Set(toutesLesSeances.filter { $0.film == f }.map(\.cinema.id)) }
 
         return listeCinemas
-            .filter { cinema in
-                let filmOK = idsFilm?.contains(cinema.id) ?? true
-                return filmOK
-                    && correspondRecherche(cinema, texte: texte)
-                    && correspondDistance(cinema)
-            }
+            .filter { estValide($0, texte: texte, idsFilm: idsFilm) }
             .sorted { localisation.distanceKm(vers: $0) < localisation.distanceKm(vers: $1) }
     }
 
@@ -36,7 +28,7 @@ struct PageCinemasView: View {
             VStack(alignment: .leading, spacing: .espace6) {
                 enteteLogo
 
-                // Barre de recherche affichée uniquement quand on clique sur la loupe
+                // Barre de recherche affichée uniquement quand la loupe est activée
                 if rechercheVisible {
                     BarreRechercheView(searchText: $searchText, placeholder: "Rechercher un cinéma")
                 }
@@ -44,129 +36,90 @@ struct PageCinemasView: View {
                 titreSection
                 apercuCarte(loc)
 
+                // Filtre lieu + rayon en km, ouvre la carte en grand quand on clique sur le lieu
                 FiltrePositionView(
                     autourDeMaPosition: $loc.autourDeMaPosition,
                     distance: $loc.distance,
                     titre: loc.autourDeMaPosition ? loc.nomLieuActif : "Autour de ma position",
-                    onOuvrirCarte: {
-                        loc.demanderPositionActuelle()
-                        cartePleinEcran = true
-                    }
+                    onOuvrirCarte: { loc.demanderPositionActuelle(); cartePleinEcran = true }
                 )
 
-                Text("CINÉMAS À PROXIMITÉ")
-                    .font(.etiquette)
-                    .foregroundStyle(.white.opacity(0.75))
+                Text("CINÉMAS À PROXIMITÉ").font(.etiquette).foregroundStyle(.white.opacity(0.75))
 
-                // Liste des cartes cinéma
+                // Liste des cartes cinémas
                 VStack(spacing: .espace4) {
                     ForEach(cinemasTries) { cinema in
-                        CinemaCardView(
-                            cinema: cinema,
-                            distanceKm: localisation.distanceKm(vers: cinema)
-                        )
+                        CinemaCardView(cinema: cinema, distanceKm: localisation.distanceKm(vers: cinema))
                     }
                 }
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, .espace4)
-            .padding(.bottom, .espace6)
+            .foregroundStyle(.white).padding(.horizontal, .espace4).padding(.bottom, .espace6)
         }
         .background(Color(.fondEcran).ignoresSafeArea())
-        // Ouverture de la carte en grand
-        .sheet(isPresented: $cartePleinEcran) {
-            vueCarte(loc, pleinEcran: true)
-        }
+        // Ouvre la carte en plein écran
+        .sheet(isPresented: $cartePleinEcran) { vueCarte(loc, pleinEcran: true) }
     }
 
-    private func correspondRecherche(_ cinema: Cinema, texte: String) -> Bool {
-        if texte.isEmpty { return true }
-        if cinema.nom.localizedCaseInsensitiveContains(texte) { return true }
-        return cinema.ville.localizedCaseInsensitiveContains(texte)
+    // Vérifie si le cinéma passe les filtres film, texte (nom/ville) et distance
+    private func estValide(_ cinema: Cinema, texte: String, idsFilm: Set<Cinema.ID>?) -> Bool {
+        let filmOK = idsFilm?.contains(cinema.id) ?? true
+        let texteOK = texte.isEmpty
+            || cinema.nom.localizedCaseInsensitiveContains(texte)
+            || cinema.ville.localizedCaseInsensitiveContains(texte)
+        let distanceOK = !localisation.autourDeMaPosition
+            || localisation.distanceKm(vers: cinema) <= Double(localisation.distance)
+        return filmOK && texteOK && distanceOK
     }
 
-    private func correspondDistance(_ cinema: Cinema) -> Bool {
-        if !localisation.autourDeMaPosition { return true }
-        return localisation.distanceKm(vers: cinema) <= Double(localisation.distance)
-    }
-
+    // Construit la vue carte en mode aperçu ou plein écran
     private func vueCarte(_ loc: LocalisationManager, pleinEcran: Bool) -> some View {
-        @Bindable var loc = loc
-
+        @Bindable var bindableLoc = loc
         return CarteCinemasView(
-            localisation: loc,
-            cinemas: cinemasTries,
-            ville: $villeFiltre,
-            autourDeMaPosition: $loc.autourDeMaPosition,
-            distanceKm: loc.distance,
-            afficheBarreRecherche: pleinEcran,
-            closeMap: pleinEcran ? { cartePleinEcran = false } : nil
+            localisation: loc, cinemas: cinemasTries, ville: $villeFiltre,
+            autourDeMaPosition: $bindableLoc.autourDeMaPosition, distanceKm: loc.distance,
+            afficheBarreRecherche: pleinEcran, closeMap: pleinEcran ? { cartePleinEcran = false } : nil
         )
     }
 
-    // Logo et bouton loupe
+    // Logo de l'appli et bouton loupe pour ouvrir/fermer la recherche
     private var enteteLogo: some View {
         HStack {
-            Image(.logo)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 36)
-                .clipShape(RoundedRectangle(cornerRadius: .rayonM))
-                .accessibilityLabel("Clap")
-
+            Image(.logo).resizable().scaledToFit().frame(height: 36)
+                .clipShape(RoundedRectangle(cornerRadius: .rayonM)).accessibilityLabel("Clap")
             Spacer()
-
             Button {
                 rechercheVisible.toggle()
                 if !rechercheVisible { searchText = "" }
             } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.title3)
-            }
-            .accessibilityLabel("Rechercher un cinéma")
+                Image(systemName: "magnifyingglass").font(.title3)
+            }.accessibilityLabel("Rechercher un cinéma")
         }
     }
 
-    // Titre et rappel du film si filtré
+    // Titre de la page et rappel du film sélectionné s'il y en a un
     private var titreSection: some View {
         VStack(alignment: .leading, spacing: .espace1) {
-            Text("Cinémas à proximité")
-                .font(.grandTitre)
-
+            Text("Cinémas à proximité").font(.grandTitre)
             Text(film != nil ? "Séances pour \(film!.titre)" : "Dans la ville et à proximité")
-                .font(.sousTitreItalique)
-                .foregroundStyle(.white.opacity(0.75))
+                .font(.sousTitreItalique).foregroundStyle(.white.opacity(0.75))
         }
     }
 
-    // Aperçu carte avec bouton agrandir
+    // Mini carte non cliquable directement avec bouton pour passer en plein écran
     private func apercuCarte(_ loc: LocalisationManager) -> some View {
         ZStack(alignment: .topTrailing) {
             vueCarte(loc, pleinEcran: false)
-                .frame(height: 190)
-                .clipShape(RoundedRectangle(cornerRadius: .rayonM))
-                .allowsHitTesting(false)
+                .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: .rayonM)).allowsHitTesting(false)
 
-            Button {
-                cartePleinEcran = true
-            } label: {
+            Button { cartePleinEcran = true } label: {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.footnote.bold())
-                    .foregroundStyle(.white)
-                    .padding(10)
-                    .background(Color(.fondEcran).opacity(0.85))
-                    .clipShape(RoundedRectangle(cornerRadius: .rayonS))
-            }
-            .buttonStyle(.plain)
-            .padding(.espace2)
-            .accessibilityLabel("Agrandir la carte")
+                    .font(.footnote.bold()).foregroundStyle(.white).padding(10)
+                    .background(Color(.fondEcran).opacity(0.85)).clipShape(RoundedRectangle(cornerRadius: .rayonS))
+            }.buttonStyle(.plain).padding(.espace2).accessibilityLabel("Agrandir la carte")
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        PageCinemasView(film: braves)
-            .environment(LocalisationManager())
-    }
+    NavigationStack { PageCinemasView(film: braves).environment(LocalisationManager()) }
 }

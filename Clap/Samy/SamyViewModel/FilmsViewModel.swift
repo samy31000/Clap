@@ -1,80 +1,56 @@
-//
-//  FilmsViewModel.swift
-//  Clap
-//
-//  Created by Apprenant 100 on 02/12/2026.
-//
-
 import Foundation
 import Observation
 
-// Gère le filtrage des films et le calcul des infos affichées sur la page films
 @Observable
 final class FilmsViewModel {
-
     private let tousLesFilms = films
     private let toutesLesSeances = seances
 
-    // Thèmes disponibles avec "Tous" en premier
+    // Liste des genres triés avec "Tous" au début
     var themesDisponibles: [String] {
         ["Tous"] + Set(tousLesFilms.map(\.genre)).sorted()
     }
 
-    // Films filtrés par recherche, thème et distance
+    // Filtre les films selon la recherche, le thème et le rayon en km
     func filmsAffiches(
-        recherche: String,
-        theme: String = "Tous",
-        autourDeMaPosition: Bool = false,
-        distanceKm: Int = 10,
-        localisation: LocalisationManager? = nil
+        recherche: String, theme: String = "Tous", autourDeMaPosition: Bool = false,
+        distanceKm: Int = 10, localisation: LocalisationManager? = nil
     ) -> [Film] {
         let rechercheVide = recherche.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
         return tousLesFilms.filter { film in
             let themeOK = theme == "Tous" || film.genre == theme
             let rechercheOK = rechercheVide || film.titre.localizedCaseInsensitiveContains(recherche)
-
-            // Garde le film s'il a au moins une séance dans un cinéma dans le rayon choisi
-            let distanceOK: Bool
-            if autourDeMaPosition, let localisation {
-                distanceOK = toutesLesSeances.contains { seance in
-                    seance.film == film && localisation.distanceKm(vers: seance.cinema) <= Double(distanceKm)
-                }
-            } else {
-                distanceOK = true
+            // Garde le film dès qu'une séance est dans un cinéma à portée
+            let distanceOK = !autourDeMaPosition || localisation == nil || toutesLesSeances.contains {
+                $0.film == film && localisation!.distanceKm(vers: $0.cinema) <= Double(distanceKm)
             }
-
             return themeOK && rechercheOK && distanceOK
         }
     }
 
-    // Texte du compteur ("1 film" ou "X films")
+    // Renvoie "1 film" ou "X films" selon le résultat filtré
     func compteurTexte(
-        pour recherche: String,
-        theme: String = "Tous",
-        autourDeMaPosition: Bool = false,
-        distanceKm: Int = 10,
-        localisation: LocalisationManager? = nil
+        pour recherche: String, theme: String = "Tous", autourDeMaPosition: Bool = false,
+        distanceKm: Int = 10, localisation: LocalisationManager? = nil
     ) -> String {
-        let nombre = filmsAffiches(
-            recherche: recherche,
-            theme: theme,
-            autourDeMaPosition: autourDeMaPosition,
-            distanceKm: distanceKm,
-            localisation: localisation
+        let nb = filmsAffiches(
+            recherche: recherche, theme: theme, autourDeMaPosition: autourDeMaPosition,
+            distanceKm: distanceKm, localisation: localisation
         ).count
-        return nombre > 1 ? "\(nombre) films" : "\(nombre) film"
+        return nb > 1 ? "\(nb) films" : "\(nb) film"
     }
 
-    // Nombre de cinémas uniques pour ce film
-    private func nombreDeSalles(pour film: Film) -> Int {
-        Set(toutesLesSeances.filter { $0.film == film }.map(\.cinema)).count
-    }
-
-    // Texte des salles ou nil si aucune
-    func sallesTexte(pour film: Film) -> String? {
-        let nombre = nombreDeSalles(pour: film)
-        guard nombre > 0 else { return nil }
-        return nombre == 1 ? "1 salle près de vous" : "\(nombre) salles près de vous"
+    // Renvoie le texte des salles à proximité (filtrées par rayon si actif), ou nil si aucune
+    func sallesTexte(
+        pour film: Film, autourDeMaPosition: Bool = false,
+        distanceKm: Int = 10, localisation: LocalisationManager? = nil
+    ) -> String? {
+        var cinemas = Set(toutesLesSeances.filter { $0.film == film }.map(\.cinema))
+        if autourDeMaPosition, let localisation {
+            cinemas = cinemas.filter { localisation.distanceKm(vers: $0) <= Double(distanceKm) }
+        }
+        guard !cinemas.isEmpty else { return nil }
+        return cinemas.count == 1 ? "1 salle près de vous" : "\(cinemas.count) salles près de vous"
     }
 }
