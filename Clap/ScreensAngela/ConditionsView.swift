@@ -14,34 +14,37 @@ enum ModeConditions {
 
 
 struct ConditionsView: View {
-
+    
     // MARK: - Environnement
-
+    
     @Environment(\.dismiss) private var dismiss
-
+    
     // MARK: - Propriétés
-
+    
     @State private var viewModel = ConditionsViewModel()
     
     var mode: ModeConditions = .consultation
-
+    
+    //cette closure sera fournie par la vue appelante : elle retourne un Book pour savoir si l'opération a fonctionné et si on peut fermer le document
+    var onAcceptation: () -> Bool = {false}
+    
     // MARK: - Vue principale
-
+    
     var body: some View {
-
+        
         NavigationStack {
-
+            
             ZStack {
-
+                
                 Color.fondEcran
                     .ignoresSafeArea()
-
+                
                 VStack(spacing: 0) {
                     
                     contenuDocument
-
+                    
                     if mode == .acceptation {
-
+                        
                         zoneAcceptation
                     }
                 }
@@ -49,9 +52,9 @@ struct ConditionsView: View {
             .navigationTitle(mode == .consultation ? "Conditions d'utilisation" : "Acceptation des CGU")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-
+                
                 ToolbarItem(placement: .topBarTrailing) {
-
+                    
                     Button("Fermer") {
                         dismiss()
                     }
@@ -62,30 +65,30 @@ struct ConditionsView: View {
         .task {
             viewModel.chargerDocument()
         }
- 
+        
     }  //fin du body
-
+    
     // MARK: - Contenu du document
-
+    
     @ViewBuilder
     private var contenuDocument: some View {
-
+        
         if !viewModel.messageErreur.isEmpty {
-
+            
             ContentUnavailableView(
                 "Document indisponible",
                 systemImage: "doc.badge.exclamationmark",
                 description: Text(viewModel.messageErreur)
             )
             .foregroundStyle(.white)
-
+            
         } else if viewModel.contenuDocument.isEmpty {
-
+            
             ProgressView()
                 .tint(.white)
-
+            
         } else {
-
+            
             MarkdownDocumentView(
                 document: viewModel.contenuDocument
             )
@@ -93,34 +96,39 @@ struct ConditionsView: View {
     }
     
     // MARK: - Zone d'acceptation
-
+    
     private var zoneAcceptation: some View {
-
+        
         VStack(alignment: .leading, spacing: 16) {
-
+            
             Divider()
-
+            
             Toggle(
                 "J’accepte les conditions générales d’utilisation.",
                 isOn: $viewModel.acceptationCGU
             )
-
+            
             Toggle(
                 "J’ai pris connaissance de la politique de confidentialité.",
                 isOn: $viewModel.lectureConfidentialite
             )
             Button {
-
-                        print("Acceptation des CGU validée")
-
-                    } label: {
-
-                        Text("Valider")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(CinemaButtonStyle())
-                    .disabled(!viewModel.peutValider)
-                    .opacity(viewModel.peutValider ? 1 : 0.5)
+                
+                guard viewModel.peutValider else { return }
+                
+                if onAcceptation() {
+                    
+                    dismiss()
+                }
+                
+            } label: {
+                
+                Text("Valider")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CinemaButtonStyle())
+            .disabled(!viewModel.peutValider)
+            .opacity(viewModel.peutValider ? 1 : 0.5)
             
         }
         .font(.footnote)
@@ -135,13 +143,20 @@ struct ConditionsView: View {
 
 
 #Preview("Consultation") {
-
+    
     ConditionsView(mode: .consultation)
     
 }
 
 #Preview("Acceptation") {
-
-    ConditionsView(mode: .acceptation)
     
+    ConditionsView(
+        mode: .acceptation,
+        onAcceptation: {
+
+            print("Acceptation transmise à la vue appelante")
+
+            return true
+        }
+    )
 }
