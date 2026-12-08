@@ -157,6 +157,7 @@ struct FilmDetailsView: View {
             
             Text("SYNOPSIS")
                 .font(.title2)
+                .foregroundStyle(.fondCommentaire)
             
             ZStack{
                 Text(film.synopsis)
