@@ -152,9 +152,7 @@ struct TheatersView: View {
                         }
                         
                         
-                        Text("En France")
-                            .font(.title3.italic())
-                            .foregroundStyle(.fondTextItalique.opacity(0.7))
+                        
                         
                         //MARK: - Filtres
                         FiltrePositionView(
