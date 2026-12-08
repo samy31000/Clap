@@ -181,8 +181,8 @@ struct TheatersView: View {
                                 ProgramTheaterView(cinema: cinema)
                                 
                             } label: {
-                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,
-                                                  distanceKm: autourDemoi ? localisation.distanceKm(vers: cinema) : nil)
+                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,distanceKm: autourDemoi ? localisation
+                                    .distanceKm(vers: cinema) : nil)
                             }
 
                             
@@ -197,7 +197,7 @@ struct TheatersView: View {
 
             }//fin zstack
             .sheet(isPresented: $cartePleinEcran) {
-                CarteCinemasView(localisation: localisation, cinemas: cinemas, ville: $villas, autourDeMaPosition: $autourDemoi)
+                CarteCinemasView(localisation: localisation, cinemas: cinemas, ville: $villas, autourDeMaPosition: $autourDemoi, distanceKm: dist, closeMap: { cartePleinEcran = false })
             }
 
 
