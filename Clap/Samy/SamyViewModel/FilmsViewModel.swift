@@ -6,9 +6,30 @@ final class FilmsViewModel {
     private(set) var tousLesFilms = films
     private let toutesLesSeances = seances
 
+    private(set) var filmsFavorisIDs: Set<Film.ID> = []
+    private(set) var cinemasFavorisIDs: Set<Cinema.ID> = []
+
     // Liste des genres triés avec "Tous" au début
     var themesDisponibles: [String] {
         ["Tous"] + Set(tousLesFilms.map(\.genre)).sorted()
+    }
+
+    func toggleFavoriFilm(_ id: Film.ID) {
+        if filmsFavorisIDs.contains(id) { filmsFavorisIDs.remove(id) } else { filmsFavorisIDs.insert(id) }
+    }
+
+    func toggleFavoriCinema(_ id: Cinema.ID) {
+        if cinemasFavorisIDs.contains(id) { cinemasFavorisIDs.remove(id) } else { cinemasFavorisIDs.insert(id) }
+    }
+
+    func filmsFavoris(recherche: String = "") -> [Film] {
+        let q = recherche.trimmingCharacters(in: .whitespacesAndNewlines)
+        return tousLesFilms.filter { filmsFavorisIDs.contains($0.id) && (q.isEmpty || $0.titre.localizedCaseInsensitiveContains(q)) }
+    }
+
+    func cinemasFavoris(from liste: [Cinema], recherche: String = "") -> [Cinema] {
+        let q = recherche.trimmingCharacters(in: .whitespacesAndNewlines)
+        return liste.filter { cinemasFavorisIDs.contains($0.id) && (q.isEmpty || $0.nom.localizedCaseInsensitiveContains(q)) }
     }
 
     // Ajoute le film seulement s'il n'est pas déjà dans la liste

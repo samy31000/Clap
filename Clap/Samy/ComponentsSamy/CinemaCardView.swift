@@ -10,6 +10,8 @@ import SwiftUI
 struct CinemaCardView: View {
     let cinema: Cinema
     let distanceKm: Double
+    var estFavori: Bool = false
+    var onToggleFavori: (() -> Void)? = nil
     @State private var afficherSeances = false
 
     var body: some View {
@@ -22,7 +24,16 @@ struct CinemaCardView: View {
                     // Infos du cinéma (tag, nom et adresse)
                     VStack(alignment: .leading, spacing: .espace1) {
                         Text("CINÉMA").font(.etiquette).foregroundStyle(.white.opacity(0.65))
-                        Text(cinema.nom).font(.corpsFort).foregroundStyle(.white).lineLimit(2)
+                        HStack(spacing: .espace1) {
+                            Text(cinema.nom).font(.corpsFort).foregroundStyle(.white).lineLimit(2)
+                            if let onToggleFavori {
+                                Button(action: onToggleFavori) {
+                                    Image(systemName: estFavori ? "heart.fill" : "heart")
+                                        .font(.subheadline).foregroundStyle(estFavori ? .red : .white.opacity(0.75))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                         Label(cinema.adresse, systemImage: "mappin.and.ellipse")
                             .font(.sousTitreItalique).foregroundStyle(.white.opacity(0.75)).lineLimit(2)
                     }

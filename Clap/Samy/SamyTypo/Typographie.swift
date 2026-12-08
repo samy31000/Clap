@@ -22,6 +22,7 @@ extension Font {
     static let sousTitreItalique = Font.custom("Inter18pt-Italic", size: 14)
     static let legende = Font.custom("Inter18pt-Regular", size: 13)
     static let etiquette = Font.custom("Inter18pt-Bold", size: 12)
+    static let titrePage = Font.system(size: 32, weight: .regular, design: .serif)
 }
 
 extension CGFloat {

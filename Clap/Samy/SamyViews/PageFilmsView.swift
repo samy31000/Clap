@@ -27,10 +27,7 @@ struct PageFilmsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: .espace6) {
-                    Image(.logo).resizable().scaledToFit().frame(height: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: .rayonM)).accessibilityLabel("Clap")
-
-                    // Barre de recherche affichée uniquement quand la loupe est activée
+                    // Barre de recherche affichée tout en haut quand la loupe est activée (comme Allan)
                     if rechercheVisible {
                         BarreRechercheView(searchText: $searchText, placeholder: "Rechercher un film")
                     }
@@ -62,10 +59,20 @@ struct PageFilmsView: View {
         }
     }
 
-    // Titre "Films" + menu déroulant des thèmes + bouton loupe
+    // Logo + Titre "Films" en serif + menu thèmes + loupe (aligné sur TheatersView d'Allan)
     private var entete: some View {
         HStack {
-            Text("Films").font(.grandTitre).accessibilityAddTraits(.isHeader)
+            Image(.logo)
+                .resizable()
+                .frame(width: 50, height: 50)
+                .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+                .accessibilityLabel("Clap")
+
+            Text("Films")
+                .font(.titrePage)
+                .foregroundStyle(.white)
+                .accessibilityAddTraits(.isHeader)
+
             Spacer()
 
             Menu {
@@ -76,15 +83,21 @@ struct PageFilmsView: View {
                 }
             } label: {
                 Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 22))
                     .foregroundStyle(themeSelectionne == "Tous" ? .white : Color(.fondAffiche))
-            }.accessibilityLabel("Filtrer par thème")
+            }
+            .accessibilityLabel("Filtrer par thème")
 
             Button {
                 rechercheVisible.toggle()
                 if !rechercheVisible { searchText = "" }
             } label: {
-                Image(systemName: "magnifyingglass").font(.title3)
-            }.accessibilityLabel("Rechercher")
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 25))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Rechercher")
         }
     }
 
