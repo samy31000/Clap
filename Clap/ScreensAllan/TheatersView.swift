@@ -157,10 +157,15 @@ struct TheatersView: View {
                             .foregroundStyle(.fondTextItalique.opacity(0.7))
                         
                         //MARK: - Filtres
-                        FiltrePositionView(autourDeMaPosition: $autourDemoi, distance: $dist, onOuvrirCarte: {
-                            localisation.demanderPositionActuelle()
-                            cartePleinEcran = true
-                        })
+                        FiltrePositionView(
+                            autourDeMaPosition: $autourDemoi,
+                            distance: $dist,
+                            titre: autourDemoi ? localisation.nomLieuActif : "Autour de ma position",
+                            onOuvrirCarte: {
+                                localisation.demanderPositionActuelle()
+                                cartePleinEcran = true
+                            }
+                        )
                         
                        
                         
