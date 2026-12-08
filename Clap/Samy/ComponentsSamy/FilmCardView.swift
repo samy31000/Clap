@@ -10,6 +10,8 @@ import SwiftUI
 struct FilmCardView: View {
     let film: Film
     let sallesTexte: String?
+    var estFavori: Bool = false
+    var onToggleFavori: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: .espace2) {
@@ -48,6 +50,16 @@ struct FilmCardView: View {
                         .font(.etiquette).foregroundStyle(Color(.fondText))
                         .padding(.horizontal, .espace2).padding(.vertical, .espace1)
                         .background(Color(.fondAffiche), in: Capsule()).padding(.espace2)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if let onToggleFavori {
+                    Button(action: onToggleFavori) {
+                        Image(systemName: estFavori ? "heart.fill" : "heart")
+                            .font(.subheadline.bold()).foregroundStyle(estFavori ? .red : .white)
+                            .padding(8).background(.black.opacity(0.45), in: Circle())
+                    }
+                    .buttonStyle(.plain).padding(.espace2)
                 }
             }
     }
