@@ -13,6 +13,7 @@ struct AvisCritiqueMediaView: View {
         VStack(alignment: .leading) {
             Text("AVIS")
                 .font(.title2)
+                .foregroundStyle(.fondCommentaire)
                 .bold()
                     //.padding()
             // Carte Critique avec ScrollView interne calibré sur ~3 lignes
