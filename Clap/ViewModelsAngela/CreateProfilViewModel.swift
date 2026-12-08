@@ -19,6 +19,7 @@ final class CreationProfilViewModel {
     var prenom: String = ""
     var email: String = ""
     var ville: String = ""
+    var communeSelectionnee: Commune? = nil
 
     // MARK: - Informations du profil
 
@@ -88,7 +89,8 @@ final class CreationProfilViewModel {
 
         !nom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !prenom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !ville.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        communeSelectionnee != nil &&
+        communeSelectionnee?.nom == ville &&
         emailValide &&
         motDePasseValide &&
         motsDePasseIdentiques
