@@ -31,22 +31,46 @@ struct TheatersView: View {
     //pour le keyboard
     @FocusState private var champActif: Bool
     
+    //appelle de la vue samy(filtre)
+    @State private var autourDemoi = false
+    //appelle de la vue samy(filtre)
+    @State private var dist = 10
+    
+    @State private var localisation = LocalisationManager()
+
+    
+    @State private var cartePleinEcran = false
+
+    @State private var villas = ""
+    
+
+
+    
+
     
     //tableau de distance pour le picker
     let distances = [5, 10, 20, 50, 100]
     
     //tableau de filtre
     var cinemasFiltres: [Cinema] {
-        //si searchText et vide alors renvoi le tableau cinema
-        if searchText.isEmpty {
-            return cinemas
-        } else {
-            //sinon filtre cinemas donc le tableau par le nom (ou||) adresss sans tenir compte des majuscules et accents
-            return cinemas.filter { cinema in
+        var liste = cinemas
+
+        // 1) filtre par la recherche texte
+        if !searchText.isEmpty {
+            liste = liste.filter { cinema in
                 cinema.nom.localizedCaseInsensitiveContains(searchText) ||
                 cinema.adresse.localizedCaseInsensitiveContains(searchText)
             }
         }
+
+        // 2) si "Autour de ma position" est actif : garde ceux dans le rayon, du plus proche au plus loin
+        if autourDemoi {
+            liste = liste
+                .filter { localisation.distanceKm(vers: $0) <= Double(dist) }
+                .sorted { localisation.distanceKm(vers: $0) < localisation.distanceKm(vers: $1) }
+        }
+
+        return liste
     }
     
     
@@ -66,6 +90,8 @@ struct TheatersView: View {
                         //en liens avec le button de recherche- si rechercheVisible et actif alors on voit ce qui a dedans la hstack...
                         if rechercheVisible {
                             HStack {
+                                
+                                
                                 Image(systemName: "magnifyingglass")
                                 TextField("", text: $searchText,prompt: Text("Rechercher un cinéma")
                                     .foregroundStyle(.white.opacity(0.6)))
@@ -79,6 +105,8 @@ struct TheatersView: View {
                                     } label: {
                                         Image(systemName: "xmark.circle.fill")
                                     }
+                                    .buttonStyle(.plain)
+
                                 }//fin du if searchText
                             }//fin du hsatck
                             .foregroundStyle(.white)
@@ -89,6 +117,10 @@ struct TheatersView: View {
                         
                         
                         HStack {
+                            Image("logo")
+                                .resizable()
+                                .frame(width: 50, height: 50)
+                            
                             Text("Cinémas Art et Essai")
                                 .font(
                                     .system(
@@ -115,6 +147,8 @@ struct TheatersView: View {
                                     .foregroundStyle(.white)
                                     .font(.system(size: 25))
                             }
+                            .buttonStyle(.plain)
+
                         }
                         
                         
@@ -122,42 +156,15 @@ struct TheatersView: View {
                             .font(.title3.italic())
                             .foregroundStyle(.fondTextItalique.opacity(0.7))
                         
-                        // Filtres
-                        HStack(spacing: 10) {
-
-                            // Bloc 1 : icône + texte dans le même fond
-                            HStack(spacing: 8) {
-                                Image(systemName: "mappin.circle.fill")
-                                    .foregroundStyle(.yellow)
-                                Text("Autour de ma position")
-                                    .foregroundStyle(.white)
-                            }
-                            .font(.subheadline.italic())
-                            .padding(.horizontal, 14).padding(.vertical, 10)
-                            .background(
-                                Capsule()
-                                    .fill(Color.fondRS)
-                            )
-
-                            // Bloc 2 : le bouton « 10 km »
-                            Menu {
-                                Picker("Distance", selection: $distance) {
-                                    ForEach(distances, id: \.self) { km in
-                                        Text("\(km) km")
-                                    }
-                                }
-                            } label: {
-                                Text("\(distance) km ⌄")
-                                    .font(.subheadline.italic())
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 14).padding(.vertical, 10)
-                                    .overlay(Capsule().stroke(.white.opacity(0.6)))
-                            }
-                            
-                            
-                            
-                            
-                        }//fin hstack
+                        //MARK: - Filtres
+                        FiltrePositionView(autourDeMaPosition: $autourDemoi, distance: $dist, onOuvrirCarte: {
+                            localisation.demanderPositionActuelle()
+                            cartePleinEcran = true
+                        })
+                        
+                       
+                        
+                        
                         
                         Text("CINÉMAS À PROXIMITÉ")
                             .font(.caption.bold())
@@ -174,7 +181,8 @@ struct TheatersView: View {
                                 ProgramTheaterView(cinema: cinema)
                                 
                             } label: {
-                                CarteCinemaUIView(cinema: cinema,carte: Color.fondRS, or: Color.yellow)
+                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,
+                                                  distanceKm: autourDemoi ? localisation.distanceKm(vers: cinema) : nil)
                             }
 
                             
@@ -188,7 +196,10 @@ struct TheatersView: View {
                 .scrollIndicators(.hidden)//enleve la barr de la scollview
 
             }//fin zstack
-        
+            .sheet(isPresented: $cartePleinEcran) {
+                CarteCinemasView(localisation: localisation, cinemas: cinemas, ville: $villas, autourDeMaPosition: $autourDemoi)
+            }
+
 
 
             

@@ -12,6 +12,9 @@ struct CarteCinemaUIView: View {
     let carte: Color
     let or: Color
     
+    //pour la distance
+    var distanceKm: Double? = nil
+    
     //pourlamodal
     @State private var laModal = false
 
@@ -48,10 +51,15 @@ struct CarteCinemaUIView: View {
                             .foregroundStyle(.fondTextItalique.opacity(0.7))
                         Spacer()
                         
-                        Text("0.8km")
-                            .foregroundStyle(.fondTextItalique.opacity(0.7))
-                            .italic()
-                            .bold()
+                        if let distanceKm {
+                            Text("\(distanceKm.formatted(.number.precision(.fractionLength(1)))) km")
+                                .foregroundStyle(.fondTextItalique.opacity(0.7))
+                                .foregroundStyle(.white)
+                                .italic()
+                                .bold()
+                        }
+                        
+                            
                         
                     }//fin hsatck
                     
@@ -91,6 +99,7 @@ struct CarteCinemaUIView: View {
                             .cornerRadius(20)
                     }//finhstack
                 }//finlabel
+                .buttonStyle(.plain)
                 .sheet(isPresented: $laModal){
                     SeanceModalView(cinema: cinema)
                 }
