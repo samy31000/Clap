@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PageFilmsView: View {
-    @State private var viewModel = FilmsViewModel()
+    @Environment(FilmsViewModel.self) private var viewModel
     @Environment(LocalisationManager.self) private var localisation
 
     private let colonnes = [GridItem(.flexible()), GridItem(.flexible())]
@@ -118,5 +118,7 @@ struct PageFilmsView: View {
 }
 
 #Preview {
-    PageFilmsView().environment(LocalisationManager())
+    PageFilmsView()
+        .environment(FilmsViewModel())
+        .environment(LocalisationManager())
 }

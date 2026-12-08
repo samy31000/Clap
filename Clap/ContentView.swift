@@ -36,4 +36,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .environment(FilmsViewModel())
+        .modelContainer(for: Profil.self, inMemory: true)
 }
