@@ -197,7 +197,11 @@ struct TheatersView: View {
 
             }//fin zstack
             .sheet(isPresented: $cartePleinEcran) {
-                CarteCinemasView(localisation: localisation, cinemas: cinemas, ville: $villas, autourDeMaPosition: $autourDemoi, distanceKm: dist, closeMap: { cartePleinEcran = false })
+                CarteCinemasView(localisation: localisation, cinemas: cinemas, ville: $villas, autourDeMaPosition: $autourDemoi, distanceKm: dist, closeMap: {
+                    if !autourDemoi {
+                        cartePleinEcran = false
+                    }
+                })
             }
 
 
