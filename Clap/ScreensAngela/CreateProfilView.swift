@@ -119,13 +119,13 @@ struct CreateProfilView: View {
 
             VStack(spacing: 12) {
 
-                champSaisie(
+                ChampProfilView(
                     titre: "NOM *",
                     placeholder: "Votre nom",
                     texte: $viewModel.nom
                 )
 
-                champSaisie(
+                ChampProfilView(
                     titre: "PRÉNOM *",
                     placeholder: "Votre prénom",
                     texte: $viewModel.prenom
@@ -229,10 +229,14 @@ struct CreateProfilView: View {
             .background(Color.fondCase)
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
-            champSaisie(
-                titre: "VILLE *",
-                placeholder: "Votre ville",
-                texte: $viewModel.ville
+//            ChampProfilView(
+//                titre: "VILLE *",
+//                placeholder: "Votre ville",
+//                texte: $viewModel.ville
+//            )
+            ChampVilleView(
+                ville: $viewModel.ville,
+                communeSelectionnee: $viewModel.communeSelectionnee
             )
         }
     }
@@ -243,7 +247,7 @@ struct CreateProfilView: View {
 
         VStack(spacing: 12) {
 
-            champSaisie(
+            ChampProfilView(
                 titre: "EMAIL *",
                 placeholder: "Votre adresse email",
                 texte: $viewModel.email
@@ -414,7 +418,7 @@ struct CreateProfilView: View {
 
     private var siteOuReseau: some View {
 
-        champSaisie(
+        ChampProfilView(
             titre: "SITE OU RÉSEAU SOCIAL",
             placeholder: "Lien Instagram, site...",
             texte: $viewModel.siteOuReseau
@@ -449,29 +453,6 @@ struct CreateProfilView: View {
         .buttonStyle(CinemaButtonStyle())
         .disabled(!viewModel.formulaireValide)
         .opacity(viewModel.formulaireValide ? 1 : 0.5)
-    }
-    
-    // MARK: - Composant de saisie réutilisable
-
-    private func champSaisie(
-        titre: String,
-        placeholder: String,
-        texte: Binding<String>
-    ) -> some View {
-
-        VStack(alignment: .leading, spacing: 5) {
-
-            Text(titre)
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.7))
-
-            TextField(placeholder, text: texte)
-                .cinemaFieldStyle()
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.fondCase)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
     
 }

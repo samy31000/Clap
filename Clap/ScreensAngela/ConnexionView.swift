@@ -16,7 +16,10 @@ struct ConnexionView: View {
     @Environment(\.modelContext)
     private var modelContext
     
-    @State private var session = SessionViewModel()
+//    @State private var session = SessionViewModel()
+    
+    @Environment(SessionViewModel.self)
+    private var session
     
     // MARK: - États de la vue
     
@@ -31,7 +34,7 @@ struct ConnexionView: View {
     @State private var isPasswordVisible: Bool = false
     @State private var isPasswordForgotten: Bool = false
     
-    @State private var profilExistant: Profil? = nil
+//    @State private var profilExistant: Profil? = nil
     
     // MARK: - Vue principale
     
@@ -74,6 +77,9 @@ struct ConnexionView: View {
                                 "E-mail",
                                 text: $viewModel.pEmail
                             )
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled(true)
+                            
                             Spacer()
                             Image(systemName: "envelope")
                         }
@@ -153,15 +159,14 @@ struct ConnexionView: View {
                     "Mot de passe",
                     text: $viewModel.pPWD
                 )
-//                .textFieldStyle(CinemaTextFieldStyle())
-
+               
             } else {
 
                 SecureField(
                     "Mot de passe",
                     text: $viewModel.pPWD
                 )
-//                .textFieldStyle(CinemaTextFieldStyle())
+                
             }
             
             Button {
@@ -177,6 +182,9 @@ struct ConnexionView: View {
                 )
             }
         }
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled(true)
+        .textContentType(.password)
         .cinemaFieldStyle()
         .padding()
     }
@@ -189,12 +197,29 @@ struct ConnexionView: View {
             modelContext: modelContext
         )
 
-        profilExistant = viewModel.rechercherProfil(
-            repository: repository
-        )
+        // Authentification de l'utilisateur
 
-        // Authentification à implémenter
-        // avant d'ouvrir la session utilisateur.
+        guard let profil = viewModel.rechercherProfil(
+            repository: repository
+        ) else {
+            return
+        }
+
+        // Vérification de l'acceptation des CGU
+
+        guard profil.dateAcceptationCGU != nil,
+              profil.versionCGUAcceptee ==
+                ConditionsViewModel.versionActuelle else {
+
+            viewModel.messageErreur =
+                "Vous devez accepter les conditions d’utilisation en vigueur."
+
+            return
+        }
+
+        // Ouverture de la session utilisateur
+
+        session.ouvrirSession(profil: profil)
     }
 }
 
@@ -203,6 +228,7 @@ struct ConnexionView: View {
 #Preview {
 
     ConnexionView()
+        .environment(SessionViewModel())
         .modelContainer(
             for: Profil.self,
             inMemory: true
