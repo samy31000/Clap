@@ -61,6 +61,24 @@ final class ProfilViewModel {
     var fournisseur: String {
         profil.fournisseur
     }
+    
+    // MARK: - Habilitations professionnelles
+
+    private(set) var statutHabilitation: StatutHabilitation?
+
+    private(set) var peutPublierFilm: Bool = false
+
+    private(set) var erreurHabilitation: String = ""
+
+    var estAdministrateur: Bool {
+
+        AdministrateurService.estAdministrateur(profil: profil)
+    }
+
+    var estProfessionnel: Bool {
+
+        HabilitationService.estRoleProfessionnel(profil.role)
+    }
 
     // MARK: - Initialisation
 
@@ -124,7 +142,8 @@ final class ProfilViewModel {
     // MARK: - Enregistrement des modifications
 
     func enregistrerModifications(
-        repository: ProfilRepository
+        repository: ProfilRepository,
+        photoData: Data? = nil
     ) -> Bool {
 
         messageErreur = ""
@@ -142,34 +161,46 @@ final class ProfilViewModel {
         let ancienRole = profil.role
         let ancienneBiographie = profil.biographie
         let ancienSiteOuReseau = profil.siteOuReseau
+        let anciennePhoto = profil.photo
 
-        // Application des modifications
-
-        profil.nom = nom.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
-
-        profil.prenom = prenom.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
-
-        profil.ville = ville
-        profil.role = role
-        profil.biographie = biographie
-
-        profil.siteOuReseau = siteOuReseau.isEmpty
-            ? nil
-            : siteOuReseau
+        var nouvellePhoto: String?
 
         do {
 
+            // Enregistrement de la nouvelle photo
+
+            if let photoData {
+
+                nouvellePhoto = try PhotoProfilService.enregistrerPhoto(
+                    donnees: photoData
+                )
+            }
+
+            // Application des modifications
+
+            profil.nom = nom.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
+
+            profil.prenom = prenom.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
+
+            profil.ville = ville
+            profil.role = role
+            profil.biographie = biographie
+
+            profil.siteOuReseau = siteOuReseau.isEmpty
+                ? nil
+                : siteOuReseau
+
+            if let nouvellePhoto {
+                profil.photo = nouvellePhoto
+            }
+
+            // Persistance dans SwiftData
+
             try repository.sauvegarderModifications()
-
-            nom = profil.nom
-            prenom = profil.prenom
-            isEditing = false
-
-            return true
 
         } catch {
 
@@ -181,10 +212,108 @@ final class ProfilViewModel {
             profil.role = ancienRole
             profil.biographie = ancienneBiographie
             profil.siteOuReseau = ancienSiteOuReseau
+            profil.photo = anciennePhoto
+
+            // Suppression de la nouvelle photo en cas d'échec
+
+            if let nouvellePhoto {
+
+                try? PhotoProfilService.supprimerPhoto(
+                    nomFichier: nouvellePhoto
+                )
+            }
 
             messageErreur = "Impossible d'enregistrer les modifications."
 
             return false
+        }
+
+        // Suppression de l'ancienne photo après sauvegarde réussie
+
+        if let nouvellePhoto,
+           nouvellePhoto != anciennePhoto,
+           anciennePhoto != "avatar" {
+
+            do {
+
+                try PhotoProfilService.supprimerPhoto(
+                    nomFichier: anciennePhoto
+                )
+
+            } catch {
+
+                print("Impossible de supprimer l'ancienne photo.")
+            }
+        }
+
+        // Synchronisation du ViewModel
+
+        nom = profil.nom
+        prenom = profil.prenom
+        photo = profil.photo
+
+        isEditing = false
+
+        return true
+    }
+    
+    // MARK: - Chargement des habilitations
+
+    func chargerHabilitation() {
+
+        statutHabilitation = nil
+        peutPublierFilm = false
+        erreurHabilitation = ""
+
+        guard estProfessionnel else {
+            return
+        }
+
+        do {
+
+            let repository = try HabilitationContainer.shared
+                .creerRepository()
+
+            let habilitation = try repository
+                .rechercherHabilitation(email: profil.email)
+
+            if habilitation?.roleDemande == profil.role {
+
+                statutHabilitation = habilitation?.statut
+            }
+
+            peutPublierFilm = HabilitationService.peutPublierFilm(
+                profil: profil,
+                repository: repository
+            )
+
+        } catch {
+
+            erreurHabilitation = "Impossible de charger les habilitations."
+        }
+    }
+    
+    // MARK: - Demande d'habilitation professionnelle
+
+    func demanderHabilitation() {
+
+        erreurHabilitation = ""
+
+        do {
+
+            let repository = try HabilitationContainer.shared
+                .creerRepository()
+
+            try HabilitationService.demanderHabilitation(
+                profil: profil,
+                repository: repository
+            )
+
+            chargerHabilitation()
+
+        } catch {
+
+            erreurHabilitation = "Impossible d'enregistrer la demande d'habilitation."
         }
     }
 }

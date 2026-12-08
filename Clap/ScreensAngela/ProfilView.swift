@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 struct ProfilView: View {
 
@@ -18,6 +19,12 @@ struct ProfilView: View {
     // MARK: - ViewModel
 
     @State private var viewModel: ProfilViewModel
+    
+    // MARK: - Modification de la photo
+
+    @State private var photoSelectionnee: PhotosPickerItem?
+    @State private var photoData: Data?
+    @State private var erreurPhoto: String = ""
 
     // MARK: - Initialisation
 
@@ -42,11 +49,21 @@ struct ProfilView: View {
 
                     titre
                     identite
+                    if !erreurPhoto.isEmpty {
+
+                        Text(erreurPhoto)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
                     roleEtVille
                     adresseEmail
                     biographie
                     siteOuReseau
                     informationsCompte
+                    if viewModel.estProfessionnel && !viewModel.isEditing {
+
+                        habilitationProfessionnelle
+                    }
                     if !viewModel.messageErreur.isEmpty {
 
                         Text(viewModel.messageErreur)
@@ -63,6 +80,9 @@ struct ProfilView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            viewModel.chargerHabilitation()
+        }
     }
 
     // MARK: - Titre
@@ -70,9 +90,11 @@ struct ProfilView: View {
     private var titre: some View {
 
         Text("Mon profil")
-            .font(.largeTitle.bold())
-            .foregroundStyle(.white)
+            .titreFieldStyle()
+//            .font(.largeTitle.bold())
+//            .foregroundStyle(.white)
     }
+    
 
     // MARK: - Identité
 
@@ -103,37 +125,113 @@ struct ProfilView: View {
 
     // MARK: - Photo de profil
 
-
     private var photoProfil: some View {
 
-            ZStack {
+        Group {
 
-                Circle()
-                    .fill(Color.fondCase)
+            if viewModel.isEditing {
 
-                if let image = PhotoProfilService.chargerPhoto(
-                    nomFichier: viewModel.photo
+                PhotosPicker(
+                    selection: $photoSelectionnee,
+                    matching: .images
                 ) {
 
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
+                    ZStack(alignment: .bottomTrailing) {
 
-                } else {
+                        imageProfil
 
-                    Image("avatar")
-                        .resizable()
-                        .scaledToFit()
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 15))
+                            .foregroundStyle(.white)
+                            .padding(10)
+                            .background(Color.blue)
+                            .clipShape(Circle())
+                    }
                 }
-            }
-            .frame(width: 105, height: 105)
-            .clipShape(Circle())
-            .overlay {
+                .accessibilityLabel("Modifier la photo de profil")
 
-                Circle()
-                    .strokeBorder(.orange, lineWidth: 2)
+            } else {
+
+                imageProfil
             }
         }
+        .task(id: photoSelectionnee) {
+
+            guard let photoSelectionnee,
+                  viewModel.isEditing else {
+                return
+            }
+
+            do {
+
+                let donnees = try await photoSelectionnee
+                    .loadTransferable(type: Data.self)
+
+                guard !Task.isCancelled,
+                      viewModel.isEditing else {
+                    return
+                }
+
+                guard let donnees,
+                      UIImage(data: donnees) != nil else {
+
+                    erreurPhoto = "Photo non valide."
+                    return
+                }
+
+                photoData = donnees
+                erreurPhoto = ""
+
+            } catch {
+
+                guard !Task.isCancelled else {
+                    return
+                }
+
+                erreurPhoto = "Impossible de charger la photo."
+            }
+        }
+    }
+
+    private var imageProfil: some View {
+
+        ZStack {
+
+            Circle()
+                .fill(Color.fondCase)
+
+            if let photoData,
+               let image = UIImage(data: photoData) {
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+
+            } else if let image = PhotoProfilService.chargerPhoto(
+                nomFichier: viewModel.photo
+            ) {
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+
+            } else {
+
+                Image("avatar")
+                    .resizable()
+                    .scaledToFit()
+            }
+        }
+        .frame(width: 105, height: 105)
+        .clipShape(Circle())
+        .overlay {
+
+            Circle()
+                .strokeBorder(.fondAffiche, lineWidth: 2)
+        }
+    }
+
+
     // MARK: - Rôle et ville
 
     private var roleEtVille: some View {
@@ -243,6 +341,81 @@ struct ProfilView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
+    // MARK: - Habilitation professionnelle
+
+    private var habilitationProfessionnelle: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Text("HABILITATION PROFESSIONNELLE")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.7))
+
+            switch viewModel.statutHabilitation {
+
+            case nil:
+
+                Text("Votre compte professionnel doit être validé par CLAP.")
+
+                Button {
+
+                    viewModel.demanderHabilitation()
+
+                } label: {
+
+                    Text("Demander une habilitation")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CinemaButtonStyle())
+
+            case .enAttente:
+
+                Label(
+                    "Demande en cours de validation",
+                    systemImage: "clock"
+                )
+                .foregroundStyle(.orange)
+
+            case .validee:
+
+                Label(
+                    "Habilitation professionnelle validée",
+                    systemImage: "checkmark.shield.fill"
+                )
+                .foregroundStyle(.green)
+
+            case .refusee:
+
+                Label(
+                    "Demande d'habilitation refusée",
+                    systemImage: "xmark.shield"
+                )
+                .foregroundStyle(.red)
+
+            case .revoquee:
+
+                Label(
+                    "Habilitation professionnelle révoquée",
+                    systemImage: "lock.shield"
+                )
+                .foregroundStyle(.red)
+            }
+
+            if !viewModel.erreurHabilitation.isEmpty {
+
+                Text(viewModel.erreurHabilitation)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+        }
+        .font(.corpsFort)
+        .foregroundStyle(.white)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.fondCase)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
     // MARK: - Actions
 
     private var boutonsActions: some View {
@@ -257,9 +430,16 @@ struct ProfilView: View {
                         modelContext: modelContext
                     )
 
-                    _ = viewModel.enregistrerModifications(
-                        repository: repository
-                    )
+                    if viewModel.enregistrerModifications(
+                            repository: repository,
+                            photoData: photoData
+                        ) {
+
+                            photoSelectionnee = nil
+                            photoData = nil
+                            erreurPhoto = ""
+                        viewModel.chargerHabilitation()
+                        }
 
                 } label: {
 
@@ -271,6 +451,9 @@ struct ProfilView: View {
                 .opacity(viewModel.formulaireValide ? 1 : 0.5)
 
                 Button {
+                    photoSelectionnee = nil
+                    photoData = nil
+                    erreurPhoto = ""
 
                     viewModel.annulerModification()
 

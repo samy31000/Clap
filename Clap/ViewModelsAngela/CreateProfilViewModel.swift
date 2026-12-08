@@ -102,7 +102,14 @@ final class CreationProfilViewModel {
     ) -> Bool {
 
         messageErreur = ""
+        
+        guard !AdministrateurService.estEmailAdministrateur(email) else {
 
+            messageErreur = "Cette adresse email est réservée."
+
+            return false
+        }
+        
         guard formulaireValide else {
 
             messageErreur = "Le formulaire est incomplet ou incorrect."
