@@ -105,8 +105,9 @@ struct CreateProfilView: View {
     private var titre: some View {
 
         Text("Créer le profil")
-            .font(.largeTitle.bold())
-            .foregroundStyle(.white)
+            .titreFieldStyle()
+//            .font(.largeTitle.bold())
+//            .foregroundStyle(.white)
     }
 
     // MARK: - Identité et photo
@@ -169,7 +170,7 @@ struct CreateProfilView: View {
                 .overlay {
 
                     Circle()
-                        .strokeBorder(.orange, lineWidth: 2)
+                        .strokeBorder(.fondAffiche, lineWidth: 2)
                 }
 
                 Image(systemName: "camera.fill")
