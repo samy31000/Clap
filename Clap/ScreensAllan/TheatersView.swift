@@ -55,7 +55,7 @@ struct TheatersView: View {
     var cinemasFiltres: [Cinema] {
         var liste = cinemas
 
-        // 1) filtre par la recherche texte
+        //filtre par la recherche texte
         if !searchText.isEmpty {
             liste = liste.filter { cinema in
                 cinema.nom.localizedCaseInsensitiveContains(searchText) ||
@@ -63,7 +63,7 @@ struct TheatersView: View {
             }
         }
 
-        // 2) si "Autour de ma position" est actif : garde ceux dans le rayon, du plus proche au plus loin
+        //si "Autour de ma position" est actif : garde ceux dans le rayon, du plus proche au plus loin
         if autourDemoi {
             liste = liste
                 .filter { localisation.distanceKm(vers: $0) <= Double(dist) }
@@ -199,7 +199,6 @@ struct TheatersView: View {
             .sheet(isPresented: $cartePleinEcran) {
                 CarteCinemasView(localisation: localisation, cinemas: cinemas, ville: $villas, autourDeMaPosition: $autourDemoi, distanceKm: dist, closeMap: { cartePleinEcran = false })
             }
-
 
 
             
