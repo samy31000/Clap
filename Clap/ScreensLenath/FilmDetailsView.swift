@@ -53,7 +53,7 @@ struct FilmDetailsView: View {
                 
              //   Spacer() // Pousse le HStack tout en haut de l'écran
                 
-                // Le reste de votre contenu ici...
+              
             
             
             // MARK:  première partie haut
@@ -118,10 +118,13 @@ struct FilmDetailsView: View {
                 
                 VStack{
                     Text(film.titre)
+                        .font(.title2)
                         .foregroundStyle(.white)
                     // Durée dans Data en Int: à revoir (convertir)
                     
-                    Text("Drame ° 14h35")
+                    Text("\(film.genre) : \(film.duree) mn")
+                        .font(.title2)
+                        .foregroundStyle(.white)
                     HStack{
                         Text("VOST")
                         //                     .clipShape(Capsule())
@@ -142,19 +145,22 @@ struct FilmDetailsView: View {
                     }
                     .padding(.horizontal, 16)
                     
-                    // Voir les salles, à revoir avec Samy pour NavigationLink
-                    NavigationLink {
+         //            Voir les salles, à revoir avec Samy pour NavigationLink
+                    
+                  
+                        NavigationLink {
                         PageCinemasView(film: film)
                     } label: {
-                        Text("Voir les salles")
+                        Text("Voir Cinémas à proximité")
+                            .font(.title3)
+                            .foregroundStyle(.white)
                     }
+                    
                 }
             }  //  MARK:  Fin HStack de la première partie haut
             
             
             // MARK:  Deuxième partie Text
-            
-            
             Text("SYNOPSIS")
                 .font(.title2)
                 .foregroundStyle(.fondCommentaire)
@@ -165,44 +171,8 @@ struct FilmDetailsView: View {
                     .foregroundStyle(.white)
                     .clipShape(RoundedRectangle(cornerRadius: 5))
             }
-            //     Text(film.description)
-            
-            // MARK: Troisième partie
-            
-            
-            //              Text("OÙ LE VOIR")
-            //                   .font(.title2)
-            //                ZStack{
-            //
-            //                    Rectangle()
-            //                      .fill(Color.fondCommentaire)
-            //                .frame(width: 320, height: 30)
-            //                  .cornerRadius(10)
-            //
-            //
-            //                    HStack {
-            //                  Image(systemName: "ticket.perforated")
-            //                        Text("Athénée")
-            //                         .foregroundStyle(.white)
-            //                        Text("0,8 Km")
-            //                }
-            //            }
-            //                ZStack {
-            //                    Rectangle()
-            //                      .fill(Color.fondCommentaire)
-            //                      .frame(width: 320, height: 30)
-            //                      .cornerRadius(10)
-            //                    HStack{
-            //                        Image(systemName: "ticket.perforated")
-            //                        Text("Le Sémaphore")
-            //                            .foregroundStyle(.white)
-            //                        Text("2,3 Km")
-            //
-            //                    }
-            //                }
-            //
-            //
-            AvisCritiqueMediaView(critiqueMedia: allCritiqueMedias[0])
+           
+            AvisCritiqueMediaView(critiqueMedia: allCritiqueMedias[8])
             
         }
     }
