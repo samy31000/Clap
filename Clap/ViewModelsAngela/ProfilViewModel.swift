@@ -79,6 +79,19 @@ final class ProfilViewModel {
 
         HabilitationService.estRoleProfessionnel(profil.role)
     }
+    
+    // MARK: - Publications professionnelles
+
+    private(set) var filmsPublies: [FilmPublication] = []
+
+    private(set) var erreurPublications: String?
+
+    var nombreFilmsPublies: Int {
+
+        filmsPublies.count
+    }
+    
+    
 
     // MARK: - Initialisation
 
@@ -347,6 +360,38 @@ final class ProfilViewModel {
         } catch {
 
             erreurHabilitation = "Impossible d'enregistrer la demande d'habilitation."
+        }
+    }
+    
+    // MARK: - Chargement des publications professionnelles
+
+    func chargerPublications() {
+
+        filmsPublies = []
+        erreurPublications = nil
+
+        guard estProfessionnel else {
+            return
+        }
+
+        do {
+
+            let repository = try PublicationFilmContainer
+                .shared.creerRepository()
+
+            filmsPublies = try repository
+                .recupererPublications(
+                    emailPublieur: email
+                )
+
+        } catch {
+
+            erreurPublications =
+                "Impossible de récupérer vos films publiés."
+
+            print(
+                "CLAP : erreur de chargement des publications : \(error)"
+            )
         }
     }
 }

@@ -34,6 +34,11 @@ struct NouveauFilmView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
     
+    // ATE : ajout pour vérifier que l'image effectivement chargée correspond bien à la sélection :
+    @State private var photoItemCharge: PhotosPickerItem?
+    @State private var urlAfficheValidee: URL?
+    
+    
     // Gestion de l'affiche en mode URL :
     @State private var modeAffiche: ModeAffiche = .url
     @State private var afficheURL: String = ""
@@ -67,6 +72,14 @@ struct NouveauFilmView: View {
     private var valide: Bool {
         !titre.trimmingCharacters(in: .whitespaces).isEmpty &&
         !realisateur.trimmingCharacters(in: .whitespaces).isEmpty
+        
+        //ATE : Ajout code :
+        &&
+
+            !genre.isEmpty &&
+
+            afficheValide
+        //ATE : fin ajout code
     }
 
     var body: some View {
@@ -163,8 +176,57 @@ struct NouveauFilmView: View {
                 .padding()
             }
         }
+        // ATE : Début modification pour sécuriser le chargement de la photothèque :
         // Charge l'image choisie dans la photothèque
-        .task(id: photoItem) { photoData = try? await photoItem?.loadTransferable(type: Data.self) }
+//        .task(id: photoItem) { photoData = try? await photoItem?.loadTransferable(type: Data.self) }
+        
+        .task(id: photoItem) {
+
+            photoData = nil
+            photoItemCharge = nil
+
+            guard let selection = photoItem else {
+                return
+            }
+
+            do {
+
+                let donnees = try await selection
+                    .loadTransferable(type: Data.self)
+
+                guard !Task.isCancelled,
+                      photoItem == selection else {
+                    return
+                }
+
+                guard let donnees,
+                      UIImage(data: donnees) != nil else {
+
+                    messageErreurPublication = "Image non valide."
+                    return
+                }
+
+                photoData = donnees
+                photoItemCharge = selection
+                messageErreurPublication = nil
+
+            } catch {
+
+                guard !Task.isCancelled,
+                      photoItem == selection else {
+                    return
+                }
+
+                messageErreurPublication =
+                    "Impossible de charger l'affiche."
+            }
+        }
+        .onChange(of: afficheURL) {
+
+            urlAfficheValidee = nil
+        }
+        // ATE : fin modifications
+        
     }
     
     // MARK: - Choix du mode de sélection
@@ -224,6 +286,12 @@ struct NouveauFilmView: View {
                         image
                             .resizable()
                             .scaledToFill()
+                            .onAppear {
+
+                                if urlAffiche == url {
+                                    urlAfficheValidee = url
+                                }
+                            }
 
                     case .failure:
 
@@ -231,6 +299,12 @@ struct NouveauFilmView: View {
                             icone: "exclamationmark.triangle",
                             message: "Image indisponible"
                         )
+                        .onAppear {
+
+                            if urlAffiche == url {
+                                urlAfficheValidee = nil
+                            }
+                        }
 
                     @unknown default:
 
@@ -338,83 +412,183 @@ struct NouveauFilmView: View {
 //        dismiss()
 //    }
     
-    // MARK: - Publication du film
+
+    // MARK: - Publication persistante du film
 
     @MainActor
     private func publier() {
 
         messageErreurPublication = nil
 
-        // 1. Vérification de la session
+        guard valide else {
 
-        guard let profil = session.profilConnected else {
-
-            messageErreurPublication = """
-            Vous devez être connecté pour publier un film.
-            """
+            messageErreurPublication =
+                "Veuillez renseigner les champs obligatoires."
 
             return
         }
 
-        // 2. Contrôle de l'habilitation professionnelle
+        let titreNormalise = titre.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+
+        let realisateurNormalise = realisateur.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+
+        // 1. Vérification des doublons dans le catalogue
+
+        let existeDeja = viewModel.tousLesFilms.contains {
+
+            $0.titre.lowercased() == titreNormalise.lowercased() &&
+
+            $0.realisateur.lowercased() ==
+                realisateurNormalise.lowercased()
+        }
+
+        guard !existeDeja else {
+
+            messageErreurPublication =
+                "Ce film existe déjà dans le catalogue."
+
+            return
+        }
+
+        var afficheLocaleEnregistree: String?
 
         do {
 
-            let repository = try HabilitationContainer.shared
-                .creerRepository()
+            // 2. Vérification des publications persistantes
 
-            guard HabilitationService.peutPublierFilm(
-                profil: profil,
-                repository: repository
-            ) else {
+            let repository = try PublicationFilmContainer
+                .shared.creerRepository()
 
-                messageErreurPublication = """
-                Vous ne disposez pas des habilitations \
-                nécessaires pour publier un film.
-                """
+            let publications = try repository
+                .recupererPublications()
+
+            guard !publications.contains(where: {
+
+                $0.titre.lowercased() ==
+                    titreNormalise.lowercased() &&
+
+                $0.realisateur.lowercased() ==
+                    realisateurNormalise.lowercased()
+
+            }) else {
+
+                messageErreurPublication =
+                    "Ce film a déjà été publié."
 
                 return
             }
 
+            // 3. Préparation de l'affiche
+
+            let referenceAffiche: String
+
+            switch modeAffiche {
+
+            case .url:
+
+                referenceAffiche = try AfficheFilmService
+                    .validerURL(afficheURL)
+
+            case .phototheque:
+
+                guard let photoData else {
+
+                    messageErreurPublication =
+                        "Veuillez sélectionner une affiche."
+
+                    return
+                }
+
+                referenceAffiche = try AfficheFilmService
+                    .enregistrerAffiche(donnees: photoData)
+
+                afficheLocaleEnregistree = referenceAffiche
+            }
+
+            // 4. Création du film
+
+            let nouveauFilm = Film(
+
+                titre: titreNormalise,
+
+                genre: genre,
+
+                duree: Int(duree.filter(\.isNumber)) ?? 90,
+
+                synopsis: synopsis,
+
+                affiche: referenceAffiche,
+
+                dateSortie: dateSortie,
+
+                realisateur: realisateurNormalise,
+
+                bandeAnnonce: bandeAnnonce.isEmpty
+                    ? nil
+                    : bandeAnnonce
+            )
+
+            // 5. Enregistrement persistant
+
+            try PublicationFilmService.publier(
+                film: nouveauFilm,
+                session: session
+            )
+
+            // 6. Actualisation du catalogue en mémoire
+
+            viewModel.ajouterFilm(nouveauFilm)
+
+            // 7. Retour au profil
+
+            dismiss()
+
         } catch {
 
-            messageErreurPublication = """
-            Impossible de vérifier vos habilitations.
-            La publication est interrompue.
-            """
+            // Compensation en cas d'échec de publication
 
-            return
+            if let afficheLocaleEnregistree {
+
+                do {
+
+                    try AfficheFilmService.supprimerAffiche(
+                        reference: afficheLocaleEnregistree
+                    )
+
+                } catch {
+
+                    print(
+                        "CLAP : impossible de supprimer l'affiche orpheline."
+                    )
+                }
+            }
+
+            switch error {
+
+            case PublicationFilmService.ErreurPublication
+                .utilisateurNonConnecte:
+
+                messageErreurPublication =
+                    "Vous devez être connecté pour publier un film."
+
+            case PublicationFilmService.ErreurPublication
+                .habilitationInsuffisante:
+
+                messageErreurPublication =
+                    "Vous ne disposez pas des habilitations nécessaires."
+
+            default:
+
+                messageErreurPublication =
+                    "Impossible d'enregistrer le film."
+
+                print("CLAP : erreur de publication : \(error)")
+            }
         }
-
-        // 3. Validation du formulaire
-
-        guard valide else {
-
-            messageErreurPublication = """
-            Veuillez renseigner les champs obligatoires.
-            """
-
-            return
-        }
-
-        // 4. Création du film
-
-        let nouveauFilm = Film(
-            titre: titre.trimmingCharacters(in: .whitespaces),
-            genre: genre.isEmpty ? (genres.first ?? "Drame") : genre,
-            duree: Int(duree.filter(\.isNumber)) ?? 90,
-            synopsis: synopsis,
-            affiche: "",
-            dateSortie: dateSortie,
-            realisateur: realisateur.trimmingCharacters(in: .whitespaces),
-            bandeAnnonce: bandeAnnonce.isEmpty ? nil : bandeAnnonce
-        )
-
-        // 5. Publication du film
-
-        viewModel.ajouterFilm(nouveauFilm)
-
-        dismiss()
     }
     
     // MARK: - Affiche de remplacement
@@ -435,6 +609,28 @@ struct NouveauFilmView: View {
         }
         .foregroundStyle(.white.opacity(0.7))
         .padding(8)
+    }
+    // MARK: - Validation de l'affiche
+
+    private var afficheValide: Bool {
+
+        switch modeAffiche {
+
+        case .url:
+
+            return urlAffiche != nil &&
+                   urlAffiche == urlAfficheValidee
+
+        case .phototheque:
+
+            guard let photoData,
+                  let photoItem else {
+                return false
+            }
+
+            return photoItemCharge == photoItem &&
+                   UIImage(data: photoData) != nil
+        }
     }
 }
 //
