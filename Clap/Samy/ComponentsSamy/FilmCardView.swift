@@ -16,7 +16,7 @@ struct FilmCardView: View {
     var estFavori: Bool = false
     var onToggleFavori: (() -> Void)? = nil
 
-    // AJOUTÉ : affiche le badge si le film atteint 100 likes (ou s'il est déjà marqué coup de cœur de base)
+    // Affiche le badge si le film atteint 100 likes (ou s'il est déjà marqué coup de cœur de base)
     private var afficheCoupDeCoeur: Bool {
         film.estCoupDeCoeur || viewModel.estCoupDeCoeur(film)
     }
@@ -63,13 +63,14 @@ struct FilmCardView: View {
     private var affiche: some View {
         Color.clear.frame(maxWidth: .infinity).frame(height: 240)
             .overlay {
-                AsyncImage(url: URL(string: film.affiche)) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        Color(.fondAffiche).overlay { ProgressView() }
-                    }
-                }
+                AfficheFilmView(reference: film.affiche)
+//                { phase in
+//                    if let image = phase.image {
+//                        image.resizable().scaledToFill()
+//                    } else {
+//                        Color(.fondAffiche).overlay { ProgressView() }
+//                    }
+//                }
             }
             .clipped().clipShape(RoundedRectangle(cornerRadius: .rayonM))
             .overlay(alignment: .topLeading) {
