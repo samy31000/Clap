@@ -6,10 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct AdministrationView: View {
 
     @Environment(SessionViewModel.self) private var session
+    @Environment(\.modelContext) private var modelContext
 
     @State private var viewModel = AdministrationViewModel()
 
@@ -51,6 +53,44 @@ struct AdministrationView: View {
                 viewModel.chargerHabilitations(
                     administrateur: administrateur
                 )
+//#if DEBUG
+//
+//if AdministrateurService.estAdministrateur(
+//    profil: administrateur
+//) {
+//
+//    do {
+//
+//        let profilRepository = ProfilRepository(
+//            modelContext: modelContext
+//        )
+//
+//        let habilitationRepository = try HabilitationContainer.shared
+//            .creerRepository()
+//
+//        try MaintenanceHabilitationService.auditer(
+//            profilRepository: profilRepository,
+//            habilitationRepository: habilitationRepository
+//        )
+//        try MaintenanceHabilitationService.reparerProfils(
+//            profilRepository: profilRepository,
+//            habilitationRepository: habilitationRepository,
+//            simulation: true
+//        )
+//        
+//        // Vérification après réparation
+//
+//        try MaintenanceHabilitationService.auditer(
+//            profilRepository: profilRepository,
+//            habilitationRepository: habilitationRepository
+//        )
+//    } catch {
+//
+//        print("Erreur audit RBAC : \(error)")
+//    }
+//}
+//
+//#endif
             }
         }
     }
@@ -265,7 +305,7 @@ struct AdministrationView: View {
                 administrateur: administrateur
             )
 
-        case .refusee, .revoquee:
+        case .refusee, .revoquee, .annulee:
 
             EmptyView()
         }
@@ -283,7 +323,8 @@ struct AdministrationView: View {
             viewModel.traiterHabilitation(
                 habilitation: habilitation,
                 decision: decision,
-                administrateur: administrateur
+                administrateur: administrateur,
+                profilRepository: ProfilRepository(modelContext: modelContext)
             )
 
         } label: {
@@ -308,7 +349,7 @@ struct AdministrationView: View {
         case .validee:
             return .green
 
-        case .refusee, .revoquee:
+        case .refusee, .revoquee, .annulee:
             return .red
         }
     }
