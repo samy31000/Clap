@@ -124,14 +124,6 @@ struct ProgramTheaterView: View {
                     Image(systemName: ischecking ?  "heart.fill" : "heart")
                 }
             }//fin de item1
-            //MARK: -2ER BUTTON
-            ToolbarItem{
-                Button {
-                    //
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-            }//fin de item1
         }//fin toolbar
         
         
