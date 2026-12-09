@@ -26,3 +26,14 @@ let allCritiqueMedias: [CritiqueMedia] = [
     CritiqueMedia(film: "gradiva", critique: "Y'a comme une étincelle de liberté qui embrase toute cette histoire de jeunesse. Les doutes et les questions pour une virée italienne lumineuse. Finalement la jeunesse reste belle mais son avenir semble tragique...", media: "Magnifique premier long-métrage de la réalisatrice Marine Atlan, cette comédie dramatique suit une classe de terminale en combinant réalisme quasi documentaire et romanesque."),
     CritiqueMedia(film: "gabin", critique: "En suivant pendant dix ans ce fils d'une éleveuse de vaches et d’un boucher du Pas-de-Calais, Maxence Voiseux signe une merveille de récit d’initiation et un sublime documentaire. Suivre la trajectoire de Gabin, ce garçon si touchant, tiraillé entre son attachement à sa famille et à son environnement et l’envie de s’en émanciper, il parvient à capter la vie comme rarement et à nous plonger dans ce monde agricole et rural à bout de souffle sans que ce soit pourtant réellement son sujet et sans perdre en universalité.", media: "Le flux du temps trouve sa forme grâce à des sursauts affectifs violents qui assurent une densité aux personnages. (...) Par quelques plans picturaux impressionnants, le cinéaste insuffle un souffle épique au paysage de l’Artois. La mélancolie finale naît alors d’une impossible réconciliation entre un individu qui s’empare de son avenir et un territoire qui s’enfonce dans le passé.")
 ]
+ // Conseillé par Gemini pour lier les 2 composents Film et CritiqueMedia, mais je ne sais pas si c'est la bonne méthode pour faire correspondre les avis et les films entre eux ?
+extension CritiqueMedia {
+    // Cherche dans allCritiqueMedias l'élément qui correspond au film
+    static func pour(film: Film) -> CritiqueMedia? {
+        allCritiqueMedias.first { item in
+            // Remplacez 'film.affiche' par la propriété de Film qui contient "paper", "gradiva", etc.
+            // (ex: film.affiche.lowercased() == item.film.lowercased() ou film.titre.localizedCaseInsensitiveContains(item.film))
+            film.titre.localizedCaseInsensitiveContains(item.film)
+        }
+    }
+}
