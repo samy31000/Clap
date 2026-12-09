@@ -9,6 +9,11 @@ final class FilmsViewModel {
     private(set) var filmsFavorisIDs: Set<Film.ID> = []
     private(set) var cinemasFavorisIDs: Set<Cinema.ID> = []
 
+    // AJOUTÉ : stockage des likes totaux par film, des likes de l'utilisateur connecté et du seuil à 100 likes
+    private var likesParFilm: [Film.ID: Int] = [:]
+    private var filmsLikesUtilisateur: Set<Film.ID> = []
+    private let seuilCoupDeCoeur = 100
+
     // Liste des genres triés avec "Tous" au début
     var themesDisponibles: [String] {
         ["Tous"] + Set(tousLesFilms.map(\.genre)).sorted()
@@ -40,6 +45,35 @@ final class FilmsViewModel {
         }
         if existeDeja { return }
         tousLesFilms.append(film)
+    }
+
+    // AJOUTÉ : renvoie le nombre de likes actuel du film (0 par défaut)
+    func nombreLikes(pour film: Film) -> Int {
+        likesParFilm[film.id] ?? 0
+    }
+
+    // AJOUTÉ : indique si l'utilisateur connecté a déjà liké ce film
+    func estLikeParUtilisateur(_ film: Film) -> Bool {
+        filmsLikesUtilisateur.contains(film.id)
+    }
+
+    // AJOUTÉ : affiche la bannière / badge Coup de cœur uniquement à partir de 100 likes (séparé des favoris)
+    func estCoupDeCoeur(_ film: Film) -> Bool {
+        nombreLikes(pour: film) >= seuilCoupDeCoeur
+    }
+
+    // AJOUTÉ : ajoute ou retire un like uniquement si l'utilisateur est connecté
+    func basculerLike(pour film: Film, estConnecte: Bool) {
+        guard estConnecte else { return } // bloque si non connecté
+
+        let actuel = nombreLikes(pour: film)
+        if filmsLikesUtilisateur.contains(film.id) {
+            filmsLikesUtilisateur.remove(film.id)
+            likesParFilm[film.id] = max(0, actuel - 1) // retire le like sans descendre sous 0
+        } else {
+            filmsLikesUtilisateur.insert(film.id)
+            likesParFilm[film.id] = actuel + 1 // ajoute 1 like
+        }
     }
 
     // Filtre les films selon la recherche, le thème et le rayon en km
