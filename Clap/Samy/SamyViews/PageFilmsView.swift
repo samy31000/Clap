@@ -59,7 +59,7 @@ struct PageFilmsView: View {
         }
     }
 
-    // Logo + Titre "Films" en serif + menu thèmes + loupe (aligné sur TheatersView d'Allan)
+    // Logo + Titre "Films" en serif + menu thèmes + loupe
     private var entete: some View {
         HStack {
             Image(.logo)
@@ -134,4 +134,5 @@ struct PageFilmsView: View {
     PageFilmsView()
         .environment(FilmsViewModel())
         .environment(LocalisationManager())
+        .environment(SessionViewModel())
 }

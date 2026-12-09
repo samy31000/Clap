@@ -8,16 +8,31 @@
 import SwiftUI
 
 struct FilmDetailsView: View {
+    @Environment(LocalisationManager.self) private var localisation
+    @Environment(FilmsViewModel.self) private var filmsViewModel
+    @Environment(SessionViewModel.self) private var session
+
 // Pour le changement d'état concernant le bouton Play de la bande annonce
  @State private var isActive = false
-@State private var viewModel = FilmsViewModel() // Ou @Environment(FilmsViewModel.self) private var viewModel
  // J'ai déclaré ici le id du film sélectionné ici
     let film: Film
    // let critiqueMedia: CritiqueMedia
     let nombreSalles = 2
 //    (titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
-//    
+//
     var isHeart: Bool = false
+
+    private var afficheCoupDeCoeur: Bool {
+        film.estCoupDeCoeur || filmsViewModel.estCoupDeCoeur(film)
+    }
+
+    private var avisDuFilm: CritiqueMedia {
+        CritiqueMedia(
+            film: film.titre,
+            critique: film.critique,
+            media: film.critiqueMedia
+        )
+    }
     
     
     var body: some View {
@@ -25,179 +40,175 @@ struct FilmDetailsView: View {
         ZStack {
             Color(.fondEcran)
                 .ignoresSafeArea()
-            VStack(alignment: .leading) {
-                
-                //                HStack {
-                //                 //   Spacer()
-                //                    if isHeart {
-                //
-                //                    Image(systemName: "heart")
-                //                        .clipShape(Circle())
-                //                }
-                //                    // téléchargement à gérer
-                //                    Image(systemName: "square.and.arrow.down")
-                //                    .clipShape(Circle())
-                //                } // fin de HStack
-                // Barre du haut avec les 2 images alignées à droite
-                HStack {
-            //        Spacer() // Pousse tout ce qui suit vers la droite
-                    
-                    // Image 1 (ex: SF Symbol)
-                    Image(systemName: "heart")
-                        .font(.title2)
-                    
-                    // Image 2 (ex: SF Symbol ou image de vos Assets)
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.title2)
-                }
-       //    .padding(.horizontal, 160) // Marge par rapport au bord droit
-     //           .padding(.top, 10)        // Marge par rapport au haut
-                
-             //   Spacer() // Pousse le HStack tout en haut de l'écran
-                
-              
-            
-            
-            // MARK:  première partie haut
-            HStack{
-                
-                // Première colenne
-                VStack{
-                    // Ici ZStack pour mettre aussi le bouton lecture de la bande annonce du film
-                    
-                    ZStack{
-                        // Je ne suis pas sûr pour le lien lié à l'image, ou il faut une image de l'affiche du film sélectionné ?
-                        // Image( "https://cinemedia.cine.digital/medias/1/f5/f5065bcd-5bb7-4e47-9783-333476d3983d.jpeg")
-                        // Image à gérer pour avoir l'affichage
-                        AsyncImage(url:
-                                    URL(string: film.affiche)
-                        ){ image in
-                            image.resizable()
-                        }
-                        placeholder: {
-                            ProgressView()
-                        }
-                        .frame(width: 125, height: 125)
-                        
-                        
-                        //                            AsyncImage(url: URL(string: film.affiche))
-                        //                            .frame(width: 180, height: 160)
-                        
-                        // Téléchagement vidéo à gérer
-                        
-                        Button(action: {
-                            // Il faut coder le renvoi vers la bande annonce
-                            isActive.toggle()
-                            
-                            
-                        }) {
-                            ZStack{
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(.fondCommentaire)
-                                    .frame(width: 70, height: 50)
-                                HStack{
-                                    Image(systemName: "play")
-                                        .foregroundStyle(.white)
-                                    Text("Play")
-                                        .foregroundStyle(.white)
-                                    
-                                }
-                                
-                            }
-                        }
-                        // fin label
-                        
-                        if isActive {
-                            if let url = URL(string: film.bandeAnnonce!) {
-                                VideoPlayerView(trailerURL: url)
-                            }
-                        }
-                        
-                    }
-                }  // fin de la  première colonne
-                
-                //Début de la deuxième colonne
-                
-                VStack{
-                    Text(film.titre)
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                    // Durée dans Data en Int: à revoir (convertir)
-                    
-                    Text("\(film.genre) : \(film.duree) mn")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                    HStack{
-                        Text("VOST")
-                        //                     .clipShape(Capsule())
-                            .foregroundStyle(.fondCommentaire)
-                            .clipShape(Capsule())
-                        Text("Art et Essai")
-                            .clipShape(Capsule())
-                            .foregroundStyle(.fondCommentaire)
-                    }
-//                    HStack{
-//                        Image(systemName: "mappin.and.ellipse")
-//                            .foregroundStyle(.fondAffiche)
-//        //                Text("2 salles près de vous")
-//                        Text("\(nombreSalles) \(nombreSalles > 1 ? "salles près de vous" : "salle près de vous")")
-//                            .foregroundStyle(.fondAffiche)
-//                        //         .frame(maxWidth: 100, alignment: .leading)
-//                            .multilineTextAlignment(.leading)
-//                        
-//                    }
-//                    .padding(.horizontal, 16)
-                    
-                    if let texteSalles = viewModel.sallesTexte(pour: film) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "mappin.and.ellipse")
-                                .foregroundStyle(.fondAffiche)
-                            
-                            Text(texteSalles)
-                                .foregroundStyle(.fondAffiche)
-                                .multilineTextAlignment(.leading)
-                        }
-                        .padding(.horizontal, 16)
-                    }
 
+            ScrollView {
+                VStack(alignment: .leading, spacing: .espace6) {
                     
-                    
-                    
-         //            Voir les salles, à revoir avec Samy pour NavigationLink
-                    
-                  
-                        NavigationLink {
-                        PageCinemasView(film: film)
-                    } label: {
-                        Text("Voir Cinémas à proximité")
-                            .font(.title3)
+                    // Barre du haut avec badge Coup de cœur à gauche et like + cœur à droite
+                    HStack(spacing: .espace4) {
+                        if afficheCoupDeCoeur {
+                            Label("Coup de cœur", systemImage: "heart.fill")
+                                .font(.etiquette)
+                                .foregroundStyle(Color(.fondText))
+                                .padding(.horizontal, .espace2)
+                                .padding(.vertical, .espace1)
+                                .background(Color(.fondAffiche), in: Capsule())
+                        }
+
+                        Spacer()
+
+                        if session.isConnected {
+                            Button {
+                                filmsViewModel.basculerLike(pour: film, estConnecte: session.isConnected)
+                            } label: {
+                                HStack(spacing: .espace1) {
+                                    Image(systemName: filmsViewModel.estLikeParUtilisateur(film) ? "hand.thumbsup.fill" : "hand.thumbsup")
+                                    Text("\(filmsViewModel.nombreLikes(pour: film))")
+                                }
+                                .font(.sousTitreFort)
+                                .foregroundStyle(filmsViewModel.estLikeParUtilisateur(film) ? .yellow : .white)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        
+                        // Image 1 (ex: SF Symbol)
+                        Image(systemName: "heart")
+                            .font(.title2)
                             .foregroundStyle(.white)
                     }
                     
+                    // MARK:  première partie haut
+                    HStack(alignment: .top, spacing: .espace4) {
+                        
+                        // Première colenne
+                        VStack {
+                            // Ici ZStack pour mettre aussi le bouton lecture de la bande annonce du film
+                            
+                            ZStack {
+                                AsyncImage(url: URL(string: film.affiche)) { image in
+                                    image.resizable().scaledToFill()
+                                }
+                                placeholder: {
+                                    Color(.fondAffiche).overlay { ProgressView() }
+                                }
+                                .frame(width: 150, height: 220)
+                                .clipped()
+                                .clipShape(RoundedRectangle(cornerRadius: .rayonM))
+                                
+                                Button(action: {
+                                    // Il faut coder le renvoi vers la bande annonce
+                                    isActive.toggle()
+                                }) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: .rayonS)
+                                            .fill(Color(.fondCommentaire))
+                                            .frame(width: 84, height: 40)
+                                        HStack(spacing: .espace1) {
+                                            Image(systemName: "play.fill")
+                                                .foregroundStyle(.white)
+                                            Text("Play")
+                                                .font(.sousTitreFort)
+                                                .foregroundStyle(.white)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }  // fin de la  première colonne
+                        
+                        //Début de la deuxième colonne
+                        VStack(alignment: .leading, spacing: .espace2) {
+                            Text(film.titre)
+                                .font(.titrePage)
+                                .foregroundStyle(.white)
+                            
+                            Text("\(film.genre) · \(film.dureeTexte)")
+                                .font(.sousTitreItalique)
+                                .foregroundStyle(Color(.fondTextItalique))
+
+                            HStack(spacing: .espace2) {
+                                Text("VOST")
+                                    .font(.etiquette)
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, .espace2)
+                                    .padding(.vertical, .espace1)
+                                    .background(Color(.fondCommentaire), in: Capsule())
+
+                                Text("Art et Essai")
+                                    .font(.etiquette)
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, .espace2)
+                                    .padding(.vertical, .espace1)
+                                    .background(Color(.fondCommentaire), in: Capsule())
+                            }
+                            
+                            if let texteSalles = filmsViewModel.sallesTexte(
+                                pour: film,
+                                autourDeMaPosition: localisation.autourDeMaPosition,
+                                distanceKm: localisation.distance,
+                                localisation: localisation
+                            ) {
+                                HStack(spacing: .espace1) {
+                                    Image(systemName: "mappin.and.ellipse")
+                                        .foregroundStyle(Color(.fondAffiche))
+                                    
+                                    Text(texteSalles)
+                                        .font(.legende)
+                                        .foregroundStyle(Color(.fondAffiche))
+                                        .multilineTextAlignment(.leading)
+                                }
+                            }
+                            
+                            NavigationLink {
+                                PageCinemasView(film: film)
+                            } label: {
+                                Text("Voir les salles")
+                                    .font(.corpsFort)
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, .espace2)
+                                    .background(Color(.fondAffiche), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.top, .espace1)
+                        }
+                    }  //  MARK:  Fin HStack de la première partie haut
+                    
+                    // MARK:  Deuxième partie Text
+                    VStack(alignment: .leading, spacing: .espace2) {
+                        Text("SYNOPSIS")
+                            .font(.etiquette)
+                            .foregroundStyle(Color(.fondAffiche))
+                        
+                        ZStack {
+                            Text(film.synopsis)
+                                .font(.sousTitreItalique)
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(.espace4)
+                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: .rayonM))
+                    }
+                    
+                    AvisCritiqueMediaDeuxView(critiqueMedia: avisDuFilm)
+                    
                 }
-            }  //  MARK:  Fin HStack de la première partie haut
-            
-            
-            // MARK:  Deuxième partie Text
-            Text("SYNOPSIS")
-                .font(.title2)
-                .foregroundStyle(.fondCommentaire)
-            
-            ZStack{
-                Text(film.synopsis)
-                    .frame(width: 300, height: 200)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                .padding(.horizontal, .espace4)
+                .padding(.top, .espace2)
             }
-           
-            AvisCritiqueMediaDeuxView(critiqueMedia: allCritiqueMedias[8])
-            
+        }
+        .sheet(isPresented: $isActive) {
+            if let bandeAnnonce = film.bandeAnnonce, let url = URL(string: bandeAnnonce) {
+                VideoPlayerView(trailerURL: url)
+            }
         }
     }
      
-    }
 }
 
 #Preview {
     FilmDetailsView(film : Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false))
+        .environment(LocalisationManager())
+        .environment(FilmsViewModel())
+        .environment(SessionViewModel())
 }

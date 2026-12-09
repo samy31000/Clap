@@ -31,12 +31,7 @@ struct TheatersView: View {
     //pour le keyboard
     @FocusState private var champActif: Bool
     
-    //appelle de la vue samy(filtre)
-    @State private var autourDemoi = false
-    //appelle de la vue samy(filtre)
-    @State private var dist = 10
-    
-    @State private var localisation = LocalisationManager()
+    @Environment(LocalisationManager.self) private var localisation
 
     
     @State private var cartePleinEcran = false
@@ -64,9 +59,9 @@ struct TheatersView: View {
         }
 
         //si "Autour de ma position" est actif : garde ceux dans le rayon, du plus proche au plus loin
-        if autourDemoi {
+        if localisation.autourDeMaPosition {
             liste = liste
-                .filter { localisation.distanceKm(vers: $0) <= Double(dist) }
+                .filter { localisation.distanceKm(vers: $0) <= Double(localisation.distance) }
                 .sorted { localisation.distanceKm(vers: $0) < localisation.distanceKm(vers: $1) }
         }
 
@@ -78,6 +73,7 @@ struct TheatersView: View {
     
 
     var body: some View {
+        @Bindable var loc = localisation
         
             ZStack{
                 Color("fondEcran")
@@ -156,11 +152,11 @@ struct TheatersView: View {
                         
                         //MARK: - Filtres
                         FiltrePositionView(
-                            autourDeMaPosition: $autourDemoi,
-                            distance: $dist,
-                            titre: autourDemoi ? localisation.nomLieuActif : "Autour de ma position",
+                            autourDeMaPosition: $loc.autourDeMaPosition,
+                            distance: $loc.distance,
+                            titre: loc.autourDeMaPosition ? loc.nomLieuActif : "Autour de ma position",
                             onOuvrirCarte: {
-                                localisation.demanderPositionActuelle()
+                                loc.demanderPositionActuelle()
                                 cartePleinEcran = true
                             }
                         )
@@ -184,7 +180,7 @@ struct TheatersView: View {
                                 ProgramTheaterView(cinema: cinema)
                                 
                             } label: {
-                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,distanceKm: autourDemoi ? localisation
+                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,distanceKm: loc.autourDeMaPosition ? loc
                                     .distanceKm(vers: cinema) : nil)
                             }
 
@@ -201,11 +197,11 @@ struct TheatersView: View {
             }//fin zstack
             .sheet(isPresented: $cartePleinEcran) {
                 CarteCinemasView(
-                    localisation: localisation,
+                    localisation: loc,
                     cinemas: cinemas,
                     ville: $villas,
-                    autourDeMaPosition: $autourDemoi,
-                    distanceKm: dist,
+                    autourDeMaPosition: $loc.autourDeMaPosition,
+                    distanceKm: loc.distance,
                     closeMap: {
                         cartePleinEcran = false
                     }
@@ -233,4 +229,5 @@ struct TheatersView: View {
     NavigationStack {
         TheatersView()
     }
+    .environment(LocalisationManager())
 }
