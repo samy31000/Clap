@@ -68,6 +68,7 @@ struct ProfilView: View {
                     if viewModel.estProfessionnel && !viewModel.isEditing {
                         
                         habilitationProfessionnelle
+                        publicationsProfessionnelles
                     }
                     if !viewModel.messageErreur.isEmpty {
                         
@@ -88,6 +89,7 @@ struct ProfilView: View {
         .onAppear {
             
             viewModel.chargerHabilitation()
+            viewModel.chargerPublications()
         }
         .navigationDestination(
             isPresented: $afficherModificationPassword
@@ -514,6 +516,103 @@ struct ProfilView: View {
         }
         .font(.corpsFort)
         .foregroundStyle(.white)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.fondCase)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
+    // MARK: - Présentation d'un film publié
+
+    private func cartePublication(
+        _ publication: FilmPublication
+    ) -> some View {
+
+        HStack(alignment: .top, spacing: 12) {
+
+            AfficheFilmView(
+                reference: publication.affiche
+            )
+            .frame(width: 80, height: 115)
+            .clipShape(
+                RoundedRectangle(cornerRadius: 8)
+            )
+
+            VStack(alignment: .leading, spacing: 6) {
+
+                Text(publication.titre)
+                    .font(.corpsFort)
+                    .foregroundStyle(.white)
+
+                Text(
+                    "\(publication.genre) · \(publication.duree) min"
+                )
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.75))
+
+                Text(publication.realisateur)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.75))
+
+                Text(
+                    "Publié le \(publication.datePublication.formatted(date: .numeric, time: .omitted))"
+                )
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.6))
+            }
+
+            Spacer()
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.fondCase)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    // MARK: - Publications professionnelles
+
+    private var publicationsProfessionnelles: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            HStack {
+
+                Text("Mes films publiés")
+                    .font(.corpsFort)
+                    .foregroundStyle(.white)
+
+                Spacer()
+
+                if viewModel.erreurPublications == nil {
+
+                    Text("\(viewModel.nombreFilmsPublies)")
+                        .font(.title2.bold())
+                        .foregroundStyle(.fondAffiche)
+                }
+            }
+
+            if let erreur = viewModel.erreurPublications {
+
+                Text(erreur)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+
+            } else if viewModel.filmsPublies.isEmpty {
+
+                Text("Vous n'avez encore publié aucun film.")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.7))
+
+            } else {
+
+                ForEach(
+                    viewModel.filmsPublies,
+                    id: \.id
+                ) { publication in
+
+                    cartePublication(publication)
+                }
+            }
+        }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.fondCase)
