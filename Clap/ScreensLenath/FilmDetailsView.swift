@@ -10,9 +10,11 @@ import SwiftUI
 struct FilmDetailsView: View {
 // Pour le changement d'état concernant le bouton Play de la bande annonce
  @State private var isActive = false
+@State private var viewModel = FilmsViewModel() // Ou @Environment(FilmsViewModel.self) private var viewModel
  // J'ai déclaré ici le id du film sélectionné ici
     let film: Film
    // let critiqueMedia: CritiqueMedia
+    let nombreSalles = 2
 //    (titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false)
 //    
     var isHeart: Bool = false
@@ -134,16 +136,32 @@ struct FilmDetailsView: View {
                             .clipShape(Capsule())
                             .foregroundStyle(.fondCommentaire)
                     }
-                    HStack{
-                        Image(systemName: "mappin.and.ellipse")
-                            .foregroundStyle(.fondAffiche)
-                        Text("2 salles près de vous")
-                            .foregroundStyle(.fondAffiche)
-                        //         .frame(maxWidth: 100, alignment: .leading)
-                            .multilineTextAlignment(.leading)
-                        
+//                    HStack{
+//                        Image(systemName: "mappin.and.ellipse")
+//                            .foregroundStyle(.fondAffiche)
+//        //                Text("2 salles près de vous")
+//                        Text("\(nombreSalles) \(nombreSalles > 1 ? "salles près de vous" : "salle près de vous")")
+//                            .foregroundStyle(.fondAffiche)
+//                        //         .frame(maxWidth: 100, alignment: .leading)
+//                            .multilineTextAlignment(.leading)
+//                        
+//                    }
+//                    .padding(.horizontal, 16)
+                    
+                    if let texteSalles = viewModel.sallesTexte(pour: film) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "mappin.and.ellipse")
+                                .foregroundStyle(.fondAffiche)
+                            
+                            Text(texteSalles)
+                                .foregroundStyle(.fondAffiche)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .padding(.horizontal, 16)
                     }
-                    .padding(.horizontal, 16)
+
+                    
+                    
                     
          //            Voir les salles, à revoir avec Samy pour NavigationLink
                     
