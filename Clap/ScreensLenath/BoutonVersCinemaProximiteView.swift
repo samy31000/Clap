@@ -8,6 +8,8 @@
 //import SwiftUI
 //
 //struct BoutonVersCinemaProximiteView: View {
+////     let critiqueMedia: CritiqueMedia
+//     let film: Film
 //    var body: some View {
 //        NavigationStack {
 //            VStack {
@@ -15,12 +17,9 @@
 //                    PageCinemasView() // <-- Remplacez par le nom exact de votre vue (ex: PageCinemasView())
 //                } label: {
 //                    // Placez votre Text et tous ses modificateurs ici :
-//                    Text("Mon texte cliquable")
-//                        .font(.headline)
+//                    Text("Voir Cinémas à proximité")
+//                        .font(.title3)
 //                        .foregroundStyle(.white)
-//                        .padding()
-//                        .background(Color.blue)
-//                        .clipShape(.capsule)
 //                }
 //            }
 //        }
