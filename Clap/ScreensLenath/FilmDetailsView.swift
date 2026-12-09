@@ -172,17 +172,14 @@ struct FilmDetailsView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 5))
             }
            
-            AvisCritiqueMediaView(critiqueMedia: allCritiqueMedias[8])
+            AvisCritiqueMediaDeuxView(critiqueMedia: allCritiqueMedias[8])
             
         }
     }
-     //    .ignoresSafeArea()
+     
     }
 }
 
-//#Preview {
-//    FilmDetailsView()
-//}
 #Preview {
     FilmDetailsView(film : Film(titre: "La Gradiva", genre: "Drame", duree: 95, synopsis: "Un groupe de lycéens français part en voyage scolaire à Naples pour découvrir les ruines de Pompéi et ses corps pétrifiés par le Vésuve. C'est là que le vertige les saisit brutalement. L'un après l'autre, ils se laissent submerger par le désir et la colère jusqu'à s'y abandonner complètement.", affiche: "", realisateur: "Marine Atlan", bandeAnnonce: "https://cinemedia.cine.digital/medias/1/cd/cdf58704-152f-4d13-a096-acdc1b264ead.mp4", estArtEtEssai: true, estCoupDeCoeur: false))
 }

@@ -57,9 +57,7 @@ struct AvisCritiqueMediaView: View {
 //#Preview {
  //   AvisCritiqueMediaView(critiqueMedia: <#CritiqueMedia#>[0])
 //}
-    //    Image(systemName: "movieclapper")
-//  Image(systemName: "person")
-//   Image(systemName: "hands.clap")
+
 
 #Preview {
     AvisCritiqueMediaView(critiqueMedia: allCritiqueMedias[0])
