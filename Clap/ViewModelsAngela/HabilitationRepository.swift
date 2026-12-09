@@ -90,6 +90,42 @@ final class HabilitationRepository {
 
         try modelContext.save()
     }
+    
+    // MARK: - Reprise des habilitations existantes
+
+    func migrerHabilitationsExistantes() throws {
+
+        let habilitations = try recupererHabilitations()
+
+        let habilitationsAMigrer = habilitations.filter {
+
+            $0.statut == .validee &&
+            $0.roleHabilite == nil &&
+            HabilitationService.estRoleProfessionnel($0.roleDemande)
+        }
+
+        guard !habilitationsAMigrer.isEmpty else {
+            return
+        }
+
+        for habilitation in habilitationsAMigrer {
+
+            habilitation.roleHabilite = habilitation.roleDemande
+
+            habilitation.dateHabilitation = habilitation.dateDecision
+        }
+
+        do {
+
+            try modelContext.save()
+
+        } catch {
+
+            modelContext.rollback()
+
+            throw error
+        }
+    }
 
     // MARK: - Erreurs
 

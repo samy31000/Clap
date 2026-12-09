@@ -159,6 +159,7 @@ final class ProfilViewModel {
         let ancienPrenom = profil.prenom
         let ancienneVille = profil.ville
         let ancienRole = profil.role
+        let nouveauRoleDemande = role
         let ancienneBiographie = profil.biographie
         let ancienSiteOuReseau = profil.siteOuReseau
         let anciennePhoto = profil.photo
@@ -187,7 +188,20 @@ final class ProfilViewModel {
             )
 
             profil.ville = ville
-            profil.role = role
+//            profil.role = role
+            // Le changement de rôle professionnel nécessite
+            // une validation administrative.
+
+            if nouveauRoleDemande == .utilisateur {
+
+                profil.role = .utilisateur
+
+            } else {
+
+                profil.role = ancienRole
+            }
+            
+            
             profil.biographie = biographie
 
             profil.siteOuReseau = siteOuReseau.isEmpty
@@ -201,6 +215,23 @@ final class ProfilViewModel {
             // Persistance dans SwiftData
 
             try repository.sauvegarderModifications()
+            
+            // Demande de changement de rôle professionnel
+
+            if nouveauRoleDemande != ancienRole &&
+                HabilitationService.estRoleProfessionnel(
+                    nouveauRoleDemande
+                ) {
+
+                let habilitationRepository = try HabilitationContainer.shared
+                    .creerRepository()
+
+                try HabilitationService.demanderHabilitation(
+                    profil: profil,
+                    roleDemande: nouveauRoleDemande,
+                    repository: habilitationRepository
+                )
+            }
 
         } catch {
 
@@ -251,6 +282,7 @@ final class ProfilViewModel {
         nom = profil.nom
         prenom = profil.prenom
         photo = profil.photo
+        role = profil.role
 
         isEditing = false
 
@@ -277,10 +309,10 @@ final class ProfilViewModel {
             let habilitation = try repository
                 .rechercherHabilitation(email: profil.email)
 
-            if habilitation?.roleDemande == profil.role {
+//            if habilitation?.roleDemande == profil.role {
 
                 statutHabilitation = habilitation?.statut
-            }
+//            }
 
             peutPublierFilm = HabilitationService.peutPublierFilm(
                 profil: profil,
@@ -306,6 +338,7 @@ final class ProfilViewModel {
 
             try HabilitationService.demanderHabilitation(
                 profil: profil,
+                roleDemande: role,
                 repository: repository
             )
 

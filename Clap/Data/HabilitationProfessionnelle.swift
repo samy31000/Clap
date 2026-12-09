@@ -15,6 +15,7 @@ enum StatutHabilitation: String, Codable, CaseIterable {
     case validee = "Validée"
     case refusee = "Refusée"
     case revoquee = "Révoquée"
+    case annulee = "Annulée"
 }
 
 // MARK: - Habilitation professionnelle
@@ -36,6 +37,12 @@ final class HabilitationProfessionnelle {
     var administrateurDecision: String?
 
     var motifDecision: String?
+    
+    // MARK: - Habilitation effective
+
+    var roleHabilite: RoleProfil? = nil
+
+    var dateHabilitation: Date? = nil
 
     // MARK: - Initialisation
 

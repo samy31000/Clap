@@ -81,7 +81,8 @@ final class AdministrationViewModel {
         habilitation: HabilitationProfessionnelle,
         decision: StatutHabilitation,
         administrateur: Profil,
-        motif: String? = nil
+        motif: String? = nil,
+        profilRepository: ProfilRepository
     ) {
 
         messageErreur = ""
@@ -96,7 +97,8 @@ final class AdministrationViewModel {
                 decision: decision,
                 administrateur: administrateur,
                 motif: motif,
-                repository: repository
+                repository: repository,
+                profilRepository: profilRepository
             )
 
             chargerHabilitations(

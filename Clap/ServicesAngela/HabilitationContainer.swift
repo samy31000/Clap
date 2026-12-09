@@ -58,9 +58,15 @@ final class HabilitationContainer {
             throw ErreurContainer.baseIndisponible
         }
 
-        return HabilitationRepository(
+        let repository = HabilitationRepository(
             modelContext: container.mainContext
         )
+
+        // Reprise temporaire des habilitations existantes
+
+//        try repository.migrerHabilitationsExistantes()
+
+        return repository
     }
 
     // MARK: - Erreurs

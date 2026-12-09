@@ -104,6 +104,31 @@ struct KeychainService {
 
         return donnees
     }
+    
+    // MARK: - Mise à jour
+
+    static func mettreAJour(
+        donnees: Data,
+        email: String
+    ) throws {
+
+        let query = requete(email: email)
+
+        let attributs: [String: Any] = [
+
+            kSecValueData as String: donnees
+        ]
+
+        let statut = SecItemUpdate(
+            query as CFDictionary,
+            attributs as CFDictionary
+        )
+
+        guard statut == errSecSuccess else {
+
+            throw ErreurKeychain.erreurSysteme(statut)
+        }
+    }
 
     // MARK: - Suppression
 

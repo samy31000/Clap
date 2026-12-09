@@ -16,7 +16,7 @@ struct ConnexionView: View {
     @Environment(\.modelContext)
     private var modelContext
     
-//    @State private var session = SessionViewModel()
+    //    @State private var session = SessionViewModel()
     
     @Environment(SessionViewModel.self)
     private var session
@@ -29,12 +29,46 @@ struct ConnexionView: View {
     
     
     @State private var showConditions: Bool = false
-
+    
     
     @State private var isPasswordVisible: Bool = false
     @State private var isPasswordForgotten: Bool = false
     
-//    @State private var profilExistant: Profil? = nil
+    //    @State private var profilExistant: Profil? = nil
+    
+//#if DEBUG
+//    
+//    // MARK: - Réinitialisation temporaire administrateur
+//    
+//    private func resetAdministrateur() {
+//        
+//        guard let motDePasse = ProcessInfo.processInfo
+//            .environment["CLAP_ADMIN_RESET_PASSWORD"] else {
+//            
+//            return
+//        }
+//        
+//        do {
+//            
+//            let repository = ProfilRepository(
+//                modelContext: modelContext
+//            )
+//            
+//            try ResetAdministrateurService.reinitialiser(
+//                motDePasse: motDePasse,
+//                repository: repository
+//            )
+//            
+//            print("CLAP : mot de passe administrateur réinitialisé.")
+//            
+//        } catch {
+//            
+//            print("CLAP : échec de la réinitialisation : \(error)")
+//        }
+//    }
+//    
+//#endif
+//    
     
     // MARK: - Vue principale
     
@@ -145,7 +179,15 @@ struct ConnexionView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-            } // fin Body
+//#if DEBUG
+//        .onAppear {
+//            resetAdministrateur()
+//        }
+//#endif
+    }
+
+    
+
 
     // MARK: - Composants graphiques
 
