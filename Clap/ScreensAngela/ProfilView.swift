@@ -15,6 +15,7 @@ struct ProfilView: View {
     
     @Environment(SessionViewModel.self) private var session
     @Environment(\.modelContext) private var modelContext
+    @Environment(FilmsViewModel.self) private var filmsViewModel
     
     // MARK: - ViewModel
     
@@ -24,6 +25,7 @@ struct ProfilView: View {
     
     @State private var afficherModificationPassword = false
     @State private var afficherRecoveryCode = false
+    @State private var afficherInformationsCompte = false
     
     // MARK: - Modification de la photo
     
@@ -61,10 +63,12 @@ struct ProfilView: View {
                             .foregroundStyle(.red)
                     }
                     roleEtVille
-                    adresseEmail
                     biographie
                     siteOuReseau
-                    informationsCompte
+                    if session.isConnected && !viewModel.isEditing {
+
+                        mesInteractions
+                    }
                     if viewModel.estProfessionnel && !viewModel.isEditing {
                         
                         habilitationProfessionnelle
@@ -106,6 +110,14 @@ struct ProfilView: View {
             
             RecoveryCodeView()
         }
+        .navigationDestination(
+            isPresented: $afficherInformationsCompte
+        ) {
+
+            InformationsCompteView(
+                viewModel: viewModel
+            )
+        }
     }
     
     // MARK: - Titre
@@ -131,6 +143,19 @@ struct ProfilView: View {
     private var menuParametres: some View {
         
         Menu {
+            Button {
+
+                afficherInformationsCompte = true
+
+            } label: {
+
+                Label(
+                    "Informations du compte",
+                    systemImage: "info.circle"
+                )
+            }
+
+            Divider()
             
             Button {
                 
@@ -165,7 +190,7 @@ struct ProfilView: View {
                     
                     Label(
                         "Code de récupération",
-                        systemImage: "key.round"
+                        systemImage: "key.circle.fill"
                     )
                 }
             }
@@ -367,18 +392,6 @@ struct ProfilView: View {
         }
     }
     
-    // MARK: - Adresse email
-    
-    private var adresseEmail: some View {
-        
-        ChampProfilView(
-            titre: "EMAIL",
-            placeholder: "",
-            texte: .constant(viewModel.email),
-            modifiable: false
-        )
-    }
-    
     // MARK: - Biographie
     
     private var biographie: some View {
@@ -412,31 +425,115 @@ struct ProfilView: View {
             modifiable: viewModel.isEditing
         )
     }
-    
-    // MARK: - Informations du compte
-    
-    private var informationsCompte: some View {
-        
-        VStack(alignment: .leading, spacing: 8) {
-            
-            Text("INFORMATIONS DU COMPTE")
+      
+    // MARK: - Interactions personnelles
+
+    private var mesInteractions: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Text("MES INTERACTIONS")
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.7))
-            
-            Text(
-                "Membre depuis le \(viewModel.dateCreation.formatted(date: .numeric, time: .omitted))"
-            )
-            
-            Text(
-                "Authentification : \(viewModel.fournisseur == "local" ? "Compte CLAP" : viewModel.fournisseur)"
-            )
+
+            NavigationLink {
+
+                LikesFilmView()
+
+            } label: {
+
+                ligneInteraction(
+                    titre: "Mes films likés",
+                    icone: "hand.thumbsup.fill",
+                    couleur: .fondAffiche,
+                    nombre: filmsViewModel.nombreFilmsLikes
+                )
+            }
+            .buttonStyle(.plain)
+
+            Divider()
+                .overlay(.white.opacity(0.2))
+
+            NavigationLink {
+
+                FavorisFilm()
+
+            } label: {
+
+                ligneInteraction(
+                    titre: "Mes films favoris",
+                    icone: "heart.fill",
+                    couleur: .red,
+                    nombre: filmsViewModel.nombreFilmsFavoris
+                )
+            }
+            .buttonStyle(.plain)
+
+            Divider()
+                .overlay(.white.opacity(0.2))
+
+            NavigationLink {
+
+                FavorisCinemasView()
+
+            } label: {
+
+                ligneInteraction(
+                    titre: "Mes cinémas favoris",
+                    icone: "heart.fill",
+                    couleur: .red,
+                    nombre: filmsViewModel.nombreCinemasFavoris
+                )
+            }
+            .buttonStyle(.plain)
+
+            if let erreur = filmsViewModel.erreurInteractions {
+
+                Text(erreur)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
         }
-        .font(.corpsFort)
-        .foregroundStyle(.white)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.fondCase)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
+    // MARK: - Présentation d'une interaction
+
+    private func ligneInteraction(
+        titre: String,
+        icone: String,
+        couleur: Color,
+        nombre: Int
+    ) -> some View {
+
+        HStack(spacing: 12) {
+
+            Image(systemName: icone)
+                .font(.title3)
+                .foregroundStyle(couleur)
+                .frame(width: 28)
+
+            Text(titre)
+                .font(.corpsFort)
+                .foregroundStyle(.white)
+
+            Spacer()
+
+            Text("\(nombre)")
+                .font(.title3.bold())
+                .foregroundStyle(Color.fondAffiche)
+                .monospacedDigit()
+
+            Image(systemName: "chevron.right")
+                .font(.caption.bold())
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
     
     // MARK: - Habilitation professionnelle
@@ -522,95 +619,137 @@ struct ProfilView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
     
-    // MARK: - Présentation d'un film publié
-
-    private func cartePublication(
-        _ publication: FilmPublication
-    ) -> some View {
-
-        HStack(alignment: .top, spacing: 12) {
-
-            AfficheFilmView(
-                reference: publication.affiche
-            )
-            .frame(width: 80, height: 115)
-            .clipShape(
-                RoundedRectangle(cornerRadius: 8)
-            )
-
-            VStack(alignment: .leading, spacing: 6) {
-
-                Text(publication.titre)
-                    .font(.corpsFort)
-                    .foregroundStyle(.white)
-
-                Text(
-                    "\(publication.genre) · \(publication.duree) min"
-                )
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.75))
-
-                Text(publication.realisateur)
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.75))
-
-                Text(
-                    "Publié le \(publication.datePublication.formatted(date: .numeric, time: .omitted))"
-                )
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.6))
-            }
-
-            Spacer()
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.fondCase)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
+//    // MARK: - Présentation d'un film publié
+//
+//    private func cartePublication(
+//        _ publication: FilmPublication
+//    ) -> some View {
+//
+//        HStack(alignment: .top, spacing: 12) {
+//
+//            AfficheFilmView(
+//                reference: publication.affiche
+//            )
+//            .frame(width: 80, height: 115)
+//            .clipShape(
+//                RoundedRectangle(cornerRadius: 8)
+//            )
+//
+//            VStack(alignment: .leading, spacing: 6) {
+//
+//                Text(publication.titre)
+//                    .font(.corpsFort)
+//                    .foregroundStyle(.white)
+//
+//                Text(
+//                    "\(publication.genre) · \(publication.duree) min"
+//                )
+//                .font(.caption)
+//                .foregroundStyle(.white.opacity(0.75))
+//
+//                Text(publication.realisateur)
+//                    .font(.caption)
+//                    .foregroundStyle(.white.opacity(0.75))
+//
+//                Text(
+//                    "Publié le \(publication.datePublication.formatted(date: .numeric, time: .omitted))"
+//                )
+//                .font(.caption2)
+//                .foregroundStyle(.white.opacity(0.6))
+//            }
+//
+//            Spacer()
+//        }
+//        .padding(12)
+//        .frame(maxWidth: .infinity, alignment: .leading)
+//        .background(Color.fondCase)
+//        .clipShape(RoundedRectangle(cornerRadius: 12))
+//    }
+////    // MARK: - Publications professionnelles
+//
+//    private var publicationsProfessionnelles: some View {
+//
+//        VStack(alignment: .leading, spacing: 12) {
+//
+//            HStack {
+//
+//                Text("Mes films publiés")
+//                    .font(.corpsFort)
+//                    .foregroundStyle(.white)
+//
+//                Spacer()
+//
+//                if viewModel.erreurPublications == nil {
+//
+//                    Text("\(viewModel.nombreFilmsPublies)")
+//                        .font(.title2.bold())
+//                        .foregroundStyle(.fondAffiche)
+//                }
+//            }
+//
+//            if let erreur = viewModel.erreurPublications {
+//
+//                Text(erreur)
+//                    .font(.caption)
+//                    .foregroundStyle(.red)
+//
+//            } else if viewModel.filmsPublies.isEmpty {
+//
+//                Text("Vous n'avez encore publié aucun film.")
+//                    .font(.caption)
+//                    .foregroundStyle(.white.opacity(0.7))
+//
+//            } else {
+//
+//                ForEach(
+//                    viewModel.filmsPublies,
+//                    id: \.id
+//                ) { publication in
+//
+//                    cartePublication(publication)
+//                }
+//            }
+//        }
+//        .padding(12)
+//        .frame(maxWidth: .infinity, alignment: .leading)
+//        .background(Color.fondCase)
+//        .clipShape(RoundedRectangle(cornerRadius: 12))
+//    }
+    
     // MARK: - Publications professionnelles
 
     private var publicationsProfessionnelles: some View {
 
         VStack(alignment: .leading, spacing: 12) {
 
-            HStack {
-
-                Text("Mes films publiés")
-                    .font(.corpsFort)
-                    .foregroundStyle(.white)
-
-                Spacer()
-
-                if viewModel.erreurPublications == nil {
-
-                    Text("\(viewModel.nombreFilmsPublies)")
-                        .font(.title2.bold())
-                        .foregroundStyle(.fondAffiche)
-                }
-            }
+            Text("MES PUBLICATIONS")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.7))
 
             if let erreur = viewModel.erreurPublications {
 
                 Text(erreur)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.red)
-
-            } else if viewModel.filmsPublies.isEmpty {
-
-                Text("Vous n'avez encore publié aucun film.")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
 
             } else {
 
-                ForEach(
-                    viewModel.filmsPublies,
-                    id: \.id
-                ) { publication in
+                NavigationLink {
 
-                    cartePublication(publication)
+                    PublishedFilmsView(
+                        viewModel: viewModel
+                    )
+
+                } label: {
+
+                    ligneInteraction(
+                        titre: "Mes films publiés",
+                        icone: "film",
+                        couleur: .fondAffiche,
+                        nombre: viewModel.nombreFilmsPublies
+                    )
                 }
+                .buttonStyle(.plain)
             }
         }
         .padding(12)
@@ -618,6 +757,8 @@ struct ProfilView: View {
         .background(Color.fondCase)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
+    
+    
     
     // MARK: - Actions
     
@@ -758,5 +899,7 @@ struct ProfilView: View {
     .environment(
         SessionViewModel(profilConnected: profil)
     )
+    .environment(FilmsViewModel())
+    .environment(LocalisationManager())
     .modelContainer(for: Profil.self, inMemory: true)
 }

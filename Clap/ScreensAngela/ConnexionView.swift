@@ -123,25 +123,19 @@ struct ConnexionView: View {
                         
                         passwordField
                         
-                        HStack {
-                            Spacer()
-                            Button("Mot de passe oublié ?") {
-                                isPasswordForgotten = true
-                            }
-                            .foregroundStyle(.fondAffiche)
-                            .bold()
-                            
-                            if isPasswordForgotten == true {
-                                NavigationLink {
-                                    
-                                    ForgotPasswordView()
-                                    
-                                } label: {
-                                    
-                                    Text("Mot de passe oublié")
-                                }
-                            }
+                        NavigationLink {
+
+                            ForgotPasswordView()
+
+                        } label: {
+
+                            Text("Mot de passe oublié ?")
+                                .font(.corpsFort)
+                                .foregroundStyle(Color.fondAffiche)
+                                .underline()
+                                .frame(maxWidth: .infinity, alignment: .trailing)
                         }
+                        .buttonStyle(.plain)
                         
                         
                         Button("Se connecter") {

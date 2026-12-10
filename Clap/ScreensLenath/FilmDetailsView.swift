@@ -56,25 +56,96 @@ struct FilmDetailsView: View {
                         }
 
                         Spacer()
+                        
+                        //ATE : début modif
+
+//                        if session.isConnected {
+//                            Button {
+//                                filmsViewModel.basculerLike(pour: film, estConnecte: session.isConnected)
+//                            } label: {
+//                                HStack(spacing: .espace1) {
+//                                    Image(systemName: filmsViewModel.estLikeParUtilisateur(film) ? "hand.thumbsup.fill" : "hand.thumbsup")
+//                                    Text("\(filmsViewModel.nombreLikes(pour: film))")
+//                                }
+//                                .font(.sousTitreFort)
+//                                .foregroundStyle(filmsViewModel.estLikeParUtilisateur(film) ? .yellow : .white)
+//                            }
+//                            .buttonStyle(.plain)
+//                        }
+                        Button {
+
+                            filmsViewModel.basculerLike(
+                                pour: film,
+                                session: session
+                            )
+
+                        } label: {
+
+                            HStack(spacing: .espace1) {
+
+                                Image(
+                                    systemName:
+                                        session.isConnected &&
+                                        filmsViewModel.estLikeParUtilisateur(film)
+                                        ? "hand.thumbsup.fill"
+                                        : "hand.thumbsup"
+                                )
+
+                                Text("\(filmsViewModel.nombreLikes(pour: film))")
+                            }
+                            .font(.sousTitreFort)
+                            .foregroundStyle(
+                                session.isConnected &&
+                                filmsViewModel.estLikeParUtilisateur(film)
+                                ? .fondAffiche
+                                : .white
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!session.isConnected)
+                        
+                        //ATE : fin modif
+                        
+                        //ATE: Début modification pour gérer les favoris :
+                        // Image 1 (ex: SF Symbol)
+//                        Image(systemName: "heart")
+//                            .font(.title2)
+//                            .foregroundStyle(.white)
+                        
+                        // Gestion des favoris du compte connecté
 
                         if session.isConnected {
+
                             Button {
-                                filmsViewModel.basculerLike(pour: film, estConnecte: session.isConnected)
+
+                                filmsViewModel.toggleFavoriFilm(
+                                    film.id,
+                                    session: session
+                                )
+
                             } label: {
-                                HStack(spacing: .espace1) {
-                                    Image(systemName: filmsViewModel.estLikeParUtilisateur(film) ? "hand.thumbsup.fill" : "hand.thumbsup")
-                                    Text("\(filmsViewModel.nombreLikes(pour: film))")
-                                }
-                                .font(.sousTitreFort)
-                                .foregroundStyle(filmsViewModel.estLikeParUtilisateur(film) ? .yellow : .white)
+
+                                Image(
+                                    systemName:
+                                        filmsViewModel.filmsFavorisIDs.contains(film.id)
+                                        ? "heart.fill"
+                                        : "heart"
+                                )
+                                .font(.title2)
+                                .foregroundStyle(
+                                    filmsViewModel.filmsFavorisIDs.contains(film.id)
+                                    ? .red
+                                    : .white
+                                )
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(
+                                filmsViewModel.filmsFavorisIDs.contains(film.id)
+                                ? "Retirer des favoris"
+                                : "Ajouter aux favoris"
+                            )
                         }
-                        
-                        // Image 1 (ex: SF Symbol)
-                        Image(systemName: "heart")
-                            .font(.title2)
-                            .foregroundStyle(.white)
+                        //ATE: Fin modification
                     }
                     
                     // MARK:  première partie haut
@@ -167,7 +238,7 @@ struct FilmDetailsView: View {
                                     .foregroundStyle(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, .espace2)
-                                    .background(Color(.fondAffiche), in: Capsule())
+                                    .background(Color(.fondCommentaire), in: Capsule())
                             }
                             .buttonStyle(.plain)
                             .padding(.top, .espace1)

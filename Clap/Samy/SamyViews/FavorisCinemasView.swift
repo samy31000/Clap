@@ -4,6 +4,9 @@ struct FavorisCinemasView: View {
     @Environment(FilmsViewModel.self) private var viewModel
     @Environment(LocalisationManager.self) private var localisation
     @Environment(\.dismiss) private var dismiss
+    //ATE : début ajout:
+    @Environment(SessionViewModel.self) private var session
+    //ATE : fin ajout
 
     var listeCinemas: [Cinema] = cinemas
     @State private var searchText = ""
@@ -30,7 +33,9 @@ struct FavorisCinemasView: View {
                                 cinema: cinema,
                                 distanceKm: localisation.distanceKm(vers: cinema),
                                 estFavori: viewModel.cinemasFavorisIDs.contains(cinema.id),
-                                onToggleFavori: { viewModel.toggleFavoriCinema(cinema.id) }
+                                // ATE: Début modification : ajout session
+                                onToggleFavori: { viewModel.toggleFavoriCinema(cinema.id, session: session) }
+                                //ATE: fin modification
                             )
                         }
                     }
@@ -97,5 +102,6 @@ struct FavorisCinemasView: View {
         FavorisCinemasView()
             .environment(FilmsViewModel())
             .environment(LocalisationManager())
+            .environment(SessionViewModel())
     }
 }

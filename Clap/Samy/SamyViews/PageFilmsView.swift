@@ -3,6 +3,9 @@ import SwiftUI
 struct PageFilmsView: View {
     @Environment(FilmsViewModel.self) private var viewModel
     @Environment(LocalisationManager.self) private var localisation
+    //ATE: Ajout variable d'environnement pour gérer les favoris et like
+    @Environment(SessionViewModel.self) private var session
+    // fin ajout
 
     private let colonnes = [GridItem(.flexible()), GridItem(.flexible())]
 
@@ -122,8 +125,22 @@ struct PageFilmsView: View {
                         sallesTexte: viewModel.sallesTexte(
                             pour: film, autourDeMaPosition: localisation.autourDeMaPosition,
                             distanceKm: localisation.distance, localisation: localisation
-                        )
-                    )
+                            //ATE: Début modification ajout code
+                        ),
+
+                                            estFavori: session.isConnected &&
+                                                viewModel.filmsFavorisIDs.contains(film.id),
+
+                                            onToggleFavori: session.isConnected ? {
+
+                                                viewModel.toggleFavoriFilm(
+                                                    film.id,
+                                                    session: session
+                                                )
+
+                                            } : nil
+                                        )
+                    //ATE: fin modification ajout code
                 }.buttonStyle(.plain)
             }
         }

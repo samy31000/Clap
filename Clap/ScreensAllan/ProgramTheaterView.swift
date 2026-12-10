@@ -11,8 +11,20 @@ struct ProgramTheaterView: View {
     //recoit cinema
     let cinema : Cinema
 
+    //ATE: Début modification: suppression du bouton pour en faire une gestion du favori:
     //pour le coeur button
-    @State private var ischecking = false
+//    @State private var ischecking = false
+    // MARK: - Gestion des favoris
+
+    @Environment(FilmsViewModel.self) private var viewModel
+    @Environment(SessionViewModel.self) private var session
+
+    private var estFavori: Bool {
+        session.isConnected &&
+            viewModel.cinemasFavorisIDs.contains(cinema.id)
+    }
+    
+    //ATE: fin modification
     
     let colonnes = [
         GridItem(.flexible()),
@@ -114,17 +126,55 @@ struct ProgramTheaterView: View {
             
             
         }//fin zstack
-        .toolbar(){
-            ToolbarItem{
-                //MARK: -1ER BUTTON
-                Button {
-                    ischecking.toggle()
-                } label: {
-                    //comme if else mais en ternaire
-                    Image(systemName: ischecking ?  "heart.fill" : "heart")
+        //ATE: Début de remplacement de la toolbar pour gérer les favoris
+        
+//        .toolbar(){
+//            ToolbarItem{
+//                //MARK: -1ER BUTTON
+//                Button {
+//                    ischecking.toggle()
+//                } label: {
+//                    //comme if else mais en ternaire
+//                    Image(systemName: ischecking ?  "heart.fill" : "heart")
+//                }
+//            }//fin de item1
+//        }//fin toolbar
+        
+        // MARK: - Bouton favori du cinéma
+
+        .toolbar {
+
+            if session.isConnected {
+
+                ToolbarItem(placement: .topBarTrailing) {
+
+                    Button {
+
+                        viewModel.toggleFavoriCinema(
+                            cinema.id,
+                            session: session
+                        )
+
+                    } label: {
+
+                        Image(
+                            systemName: estFavori
+                                ? "heart.fill"
+                                : "heart"
+                        )
+                        .foregroundStyle(
+                            estFavori ? Color.red : Color.black
+                        )
+                    }
+                    .accessibilityLabel(
+                        estFavori
+                            ? "Retirer des favoris"
+                            : "Ajouter aux favoris"
+                    )
                 }
-            }//fin de item1
-        }//fin toolbar
+            }
+        }
+        //ATE: fin modification de la Toolbar
         
         
         
@@ -160,9 +210,21 @@ struct Banniereflech: Shape {
     }
 }
 
+//ATE: Modification de la Preview :
+//#Preview {
+//    NavigationStack{
+//        ProgramTheaterView(cinema: manutention)
+//        
+//    }
+//}
 #Preview {
-    NavigationStack{
+
+    NavigationStack {
+
         ProgramTheaterView(cinema: manutention)
-        
     }
+    .environment(FilmsViewModel())
+    .environment(SessionViewModel())
+    .environment(LocalisationManager())
 }
+

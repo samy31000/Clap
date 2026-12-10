@@ -3,6 +3,11 @@ import SwiftUI
 struct PageCinemasView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LocalisationManager.self) private var localisation
+    //ATE: Ajout variables pour gérer les favoris :
+    @Environment(FilmsViewModel.self) private var viewModel
+    @Environment(SessionViewModel.self) private var session
+    //ATE: fin ajout
+
     var film: Film? = nil
     var listeCinemas: [Cinema] = cinemas
     var toutesLesSeances: [Seance] = seances
@@ -95,7 +100,30 @@ struct PageCinemasView: View {
 
                 VStack(spacing: .espace4) {
                     ForEach(cinemasTries) { cinema in
-                        CinemaCardView(cinema: cinema, distanceKm: localisation.distanceKm(vers: cinema))
+//                        //ATE: Début des modifications
+//                        CinemaCardView(cinema: cinema, distanceKm: localisation.distanceKm(vers: cinema))
+                    
+                        // ATE : Gestion des favoris des cinémas
+
+                        CinemaCardView(
+                            cinema: cinema,
+                            distanceKm: localisation.distanceKm(vers: cinema),
+
+                            estFavori: session.isConnected &&
+                                viewModel.cinemasFavorisIDs.contains(cinema.id),
+
+                            onToggleFavori: session.isConnected ? {
+                                viewModel.toggleFavoriCinema(
+                                    cinema.id,
+                                    session: session
+                                )
+                            } : nil
+                        )
+
+                        // ATE : Fin gestion des favoris
+                        
+                        
+                    //ATE: fin des modifications
                     }
                 }
             }
@@ -178,6 +206,17 @@ struct PageCinemasView: View {
     }
 }
 
+////ATE: Modification de la Preview
+//#Preview {
+//    NavigationStack { PageCinemasView(film: braves).environment(LocalisationManager()) }
+//}
 #Preview {
-    NavigationStack { PageCinemasView(film: braves).environment(LocalisationManager()) }
+
+    NavigationStack {
+
+        PageCinemasView(film: braves)
+    }
+    .environment(LocalisationManager())
+    .environment(FilmsViewModel())
+    .environment(SessionViewModel())
 }

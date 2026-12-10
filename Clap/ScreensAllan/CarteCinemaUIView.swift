@@ -14,6 +14,12 @@ struct CarteCinemaUIView: View {
     
     //pour la distance
     var distanceKm: Double? = nil
+    //ATE: ajout de la gestion des favoris :
+    // MARK: - Gestion des favoris
+
+    var estFavori: Bool = false
+    var onToggleFavori: (() -> Void)? = nil
+    //ATE: fin  ajout
     
     //pourlamodal
     @State private var laModal = false
@@ -63,10 +69,45 @@ struct CarteCinemaUIView: View {
                         
                     }//fin hsatck
                     
+                    //ATE: Début modification pour la gestion des favoris
+//                    Text(cinema.nom)
+//                        .font(.title3.bold())
+//                        .foregroundStyle(.white)
+                    // Nom du cinéma et gestion du favori
+
+                    HStack(spacing: .espace2) {
+
+                        Text(cinema.nom)
+                            .font(.title3.bold())
+                            .foregroundStyle(.white)
+
+                        Spacer(minLength: 0)
+
+                        if let onToggleFavori {
+
+                            Button(action: onToggleFavori) {
+
+                                Image(
+                                    systemName: estFavori
+                                        ? "heart.fill"
+                                        : "heart"
+                                )
+                                .font(.title3)
+                                .foregroundStyle(
+                                    estFavori ? Color.red : Color.white
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(
+                                estFavori
+                                    ? "Retirer des favoris"
+                                    : "Ajouter aux favoris"
+                            )
+                        }
+                    }
                     
-                    Text(cinema.nom)
-                        .font(.title3.bold())
-                        .foregroundStyle(.white)
+                    
+                    //ATE: fin modification
                     Label(cinema.adresse, systemImage: "mappin")
                         .italic()
                         .foregroundStyle(.fondTextItalique.opacity(0.7))

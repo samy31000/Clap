@@ -32,19 +32,59 @@ struct FilmCardView: View {
                 Spacer(minLength: 4) // AJOUTÉ : pousse le pouce et le compteur tout à droite de la ligne du titre
 
                 // AJOUTÉ : bouton like visible et actif uniquement quand l'utilisateur est connecté
-                if session.isConnected {
-                    Button {
-                        viewModel.basculerLike(pour: film, estConnecte: session.isConnected) // incrémente ou retire le like
-                    } label: {
-                        HStack(spacing: 3) {
-                            Image(systemName: viewModel.estLikeParUtilisateur(film) ? "hand.thumbsup.fill" : "hand.thumbsup")
-                            Text("\(viewModel.nombreLikes(pour: film))")
-                        }
-                        .font(.caption.bold())
-                        .foregroundStyle(viewModel.estLikeParUtilisateur(film) ? .yellow : .white.opacity(0.85))
+                
+                //ATE: Début Modification
+//                if session.isConnected {
+//                    Button {
+//                        viewModel.basculerLike(pour: film, session: session) // incrémente ou retire le like
+//                    } label: {
+//                        HStack(spacing: 3) {
+//                            Image(systemName: viewModel.estLikeParUtilisateur(film) ? "hand.thumbsup.fill" : "hand.thumbsup")
+//                            Text("\(viewModel.nombreLikes(pour: film))")
+//                        }
+//                        .font(.caption.bold())
+//                        .foregroundStyle(viewModel.estLikeParUtilisateur(film) ? .yellow : .white.opacity(0.85))
+//                    }
+//                    .buttonStyle(.plain)
+//                }
+                // Affichage public des likes
+                // Interaction réservée aux utilisateurs connectés
+
+                Button {
+
+                    viewModel.basculerLike(
+                        pour: film,
+                        session: session
+                    )
+
+                } label: {
+
+                    HStack(spacing: 3) {
+
+                        Image(
+                            systemName:
+                                session.isConnected &&
+                                viewModel.estLikeParUtilisateur(film)
+                                ? "hand.thumbsup.fill"
+                                : "hand.thumbsup"
+                        )
+
+                        Text("\(viewModel.nombreLikes(pour: film))")
                     }
-                    .buttonStyle(.plain)
+                    .font(.caption.bold())
+                    .foregroundStyle(
+                        session.isConnected &&
+                        viewModel.estLikeParUtilisateur(film)
+                        ? .fondAffiche
+                        : .white.opacity(0.85)
+                    )
                 }
+                .buttonStyle(.plain)
+                .disabled(!session.isConnected)
+                
+                
+//ATE : Fin modification
+                
             }
 
             Text("\(film.genre) · \(film.dureeTexte)")

@@ -55,4 +55,21 @@ final class FilmPublication {
         self.estArtEtEssai = film.estArtEtEssai
         self.estCoupDeCoeur = film.estCoupDeCoeur
     }
+    // MARK: - Conversion vers le modèle Film
+
+    func versFilm() -> Film {
+
+        Film(
+            titre: titre,
+            genre: genre,
+            duree: duree,
+            synopsis: synopsis,
+            affiche: affiche,
+            dateSortie: dateSortie,
+            realisateur: realisateur,
+            bandeAnnonce: bandeAnnonce,
+            estArtEtEssai: estArtEtEssai,
+            estCoupDeCoeur: estCoupDeCoeur
+        )
+    }
 }

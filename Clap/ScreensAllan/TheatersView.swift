@@ -32,7 +32,14 @@ struct TheatersView: View {
     @FocusState private var champActif: Bool
     
     @Environment(LocalisationManager.self) private var localisation
+    
+    //ATE: Début modification : ajout de l'environnement pour gérer les favoris:
+    // MARK: - Gestion des favoris
 
+    @Environment(FilmsViewModel.self) private var viewModel
+    @Environment(SessionViewModel.self) private var session
+    
+    //ATE: fin ajout
     
     @State private var cartePleinEcran = false
 
@@ -172,21 +179,53 @@ struct TheatersView: View {
 
                         
                         // list avec foreach avec la var du filtre
-                        
+                        //ATE: Début modification pour gérer la session et les favoris :
+//                        ForEach(cinemasFiltres) { cinema in
+//                            NavigationLink {
+//
+//                                ProgramTheaterView(cinema: cinema)
+//                                
+//                            } label: {
+//                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,distanceKm: loc.autourDeMaPosition ? loc
+//                                    .distanceKm(vers: cinema) : nil)
+//                            }
+//                            
+//                        }//fin foreach
                         
                         ForEach(cinemasFiltres) { cinema in
+
                             NavigationLink {
 
                                 ProgramTheaterView(cinema: cinema)
-                                
-                            } label: {
-                                CarteCinemaUIView(cinema: cinema, carte: Color.fondRS, or: Color.yellow,distanceKm: loc.autourDeMaPosition ? loc
-                                    .distanceKm(vers: cinema) : nil)
-                            }
 
-                            
-                            
-                        }//fin foreach
+                            } label: {
+
+                                CarteCinemaUIView(
+                                    cinema: cinema,
+                                    carte: Color.fondRS,
+                                    or: Color.fondAffiche,
+
+                                    distanceKm: loc.autourDeMaPosition
+                                        ? loc.distanceKm(vers: cinema)
+                                        : nil,
+
+                                    estFavori: session.isConnected &&
+                                        viewModel.cinemasFavorisIDs.contains(cinema.id),
+
+                                    onToggleFavori: session.isConnected ? {
+
+                                        viewModel.toggleFavoriCinema(
+                                            cinema.id,
+                                            session: session
+                                        )
+
+                                    } : nil
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        
+                        //ATE: Fin modification
                         
                 
                     }//fin vstack
@@ -223,11 +262,22 @@ struct TheatersView: View {
 }//fin thearther view
 
 
-
-
+//ATE: Modification de la Preview
+//
+//#Preview {
+//    NavigationStack {
+//        TheatersView()
+//    }
+//    .environment(LocalisationManager())
+//}
 #Preview {
+
     NavigationStack {
+
         TheatersView()
     }
     .environment(LocalisationManager())
+    .environment(FilmsViewModel())
+    .environment(SessionViewModel())
 }
+

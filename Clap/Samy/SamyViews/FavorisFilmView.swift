@@ -4,6 +4,12 @@ struct FavorisFilm: View {
     @Environment(FilmsViewModel.self) private var viewModel
     @Environment(LocalisationManager.self) private var localisation
     @Environment(\.dismiss) private var dismiss
+    
+    //ATE : Début ajout
+
+    @Environment(SessionViewModel.self) private var session
+    
+    //ATE: Fin ajout
 
     @State private var searchText = ""
     @State private var rechercheVisible = false
@@ -43,7 +49,10 @@ struct FavorisFilm: View {
                                         localisation: localisation
                                     ),
                                     estFavori: viewModel.filmsFavorisIDs.contains(film.id),
-                                    onToggleFavori: { viewModel.toggleFavoriFilm(film.id) }
+                                    //ATE : début modif : ajout session
+                                    
+                                    onToggleFavori: { viewModel.toggleFavoriFilm(film.id, session: session) }
+                                    //ATE: fin modif
                                 )
                             }
                             .buttonStyle(.plain)
@@ -112,5 +121,6 @@ struct FavorisFilm: View {
         FavorisFilm()
             .environment(FilmsViewModel())
             .environment(LocalisationManager())
+            .environment(SessionViewModel())
     }
 }
